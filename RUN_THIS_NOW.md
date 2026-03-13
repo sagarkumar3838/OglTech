@@ -1,168 +1,94 @@
-# 🚀 RUN THIS NOW - Onboarding System Setup
+# RUN THIS NOW - Fixed SQL
 
-## ⚠️ THE ERROR WAS FIXED!
+## What Happened
 
-The SQL error you got was due to type mismatch (UUID vs TEXT).
-I've created a **FIXED version** that works with your database.
+The previous SQL failed because it referenced a `difficulty` column that doesn't exist in your table.
 
----
+## The Fix
 
-## 📝 STEP-BY-STEP INSTRUCTIONS
+I've created 2 versions of the SQL:
 
-### Step 1: Open Supabase Dashboard
-1. Go to your Supabase project
-2. Click on **SQL Editor** in the left sidebar
+### Version 1: Simple (RECOMMENDED)
+**File:** `FIX_CASE_DUPLICATES_SIMPLE.sql`
 
-### Step 2: Run the Fixed SQL
-1. Open the file: **`create-onboarding-flow-system-FIXED.sql`**
-2. Copy the ENTIRE contents
-3. Paste into Supabase SQL Editor
-4. Click **"Run"** button
+This is the simplest version that:
+- Doesn't list specific columns
+- Works with any table structure
+- Just updates and deletes duplicates
 
-### Step 3: Verify Success
-You should see at the bottom:
-```
-✅ Onboarding System Tables Created Successfully
-✅ User Profiles Enhanced  
-✅ Onboarding flow system setup complete!
-```
+### Version 2: Complete
+**File:** `FIX_CASE_AND_DUPLICATES_SAFE.sql`
 
-### Step 4: Run Verification (Optional)
-1. Open file: **`verify-onboarding-setup.sql`**
-2. Copy and paste into SQL Editor
-3. Click "Run"
-4. Check that all tests show ✅ PASS
+This version:
+- Lists all actual columns (no `difficulty`)
+- Creates temp table
+- Drops constraints
+- Cleans and re-inserts data
 
----
+## Which One to Use?
 
-## 📦 WHAT GETS CREATED
+**Use Version 1 (Simple)** - It's faster and safer!
 
-### New Tables:
-1. **`user_onboarding_status`** - Tracks user's onboarding progress
-   - profile_completed
-   - career_selected
-   - first_test_taken
-   - onboarding_completed
-   - current_step
+## How to Run
 
-2. **`user_test_performance`** - Detailed test tracking per level
-   - Easy: attempts, best_score, percentage, passed
-   - Medium: attempts, best_score, percentage, passed
-   - Hard: attempts, best_score, percentage, passed
-   - Overall: total_attempts, average_score, mastery_level
-
-### Enhanced Table:
-3. **`user_profiles`** - Added 12 new columns:
-   - full_name
-   - phone
-   - location
-   - education_level
-   - years_of_experience
-   - job_title
-   - linkedin_url
-   - github_url
-   - portfolio_url
-   - bio
-   - profile_picture_url
-   - is_profile_complete
-
-### New View:
-4. **`user_dashboard_stats`** - Real-time dashboard statistics
-   - Active careers
-   - Total tests taken
-   - Tests passed
-   - Average score
-   - Skills mastered
-   - Unread recommendations
-   - Last activity date
-
-### Functions Created:
-- `initialize_user_onboarding()` - Auto-creates onboarding record for new users
-- `update_onboarding_progress()` - Updates onboarding steps
-- `update_test_performance()` - Records test results with best scores
-
-### Security:
-- RLS policies enabled on all tables
-- Users can only see/edit their own data
-- Automatic triggers for new user signup
-
----
-
-## 🎯 WHAT THIS ENABLES
-
-After running this SQL, your app will be able to:
-
-1. ✅ Track user onboarding from signup to first test
-2. ✅ Store detailed profile information
-3. ✅ Record test performance for each difficulty level
-4. ✅ Track best scores and attempts per level
-5. ✅ Calculate mastery levels (Beginner → Expert)
-6. ✅ Show comprehensive dashboard statistics
-7. ✅ Automatically initialize onboarding for new users
-
----
-
-## 🔧 NEXT STEPS AFTER SQL
-
-Once the SQL runs successfully:
-
-1. **Update Dashboard.tsx** - Show onboarding progress and test performance
-2. **Create ProfileComplete.tsx** - Profile completion form
-3. **Update Evaluation.tsx** - Record test results
-4. **Update App.tsx** - Add profile route
-
-See **`ONBOARDING_IMPLEMENTATION_STEPS.md`** for detailed code examples.
-
----
-
-## 🐛 IF YOU GET ERRORS
-
-### Error: "relation already exists"
-**Solution:** Tables already exist. You can either:
-- Drop them first: `DROP TABLE user_onboarding_status CASCADE;`
-- Or skip to verification step
-
-### Error: "column already exists"
-**Solution:** Columns already added. This is fine, the SQL uses `IF NOT EXISTS`.
-
-### Error: "policy already exists"
-**Solution:** Policies already created. Drop them first:
-```sql
-DROP POLICY IF EXISTS "Users can view own onboarding status" ON user_onboarding_status;
+### Option A: Automated
+```bash
+FIX_DATABASE_CASE_NOW.bat
 ```
 
----
+This will open the simple SQL file.
 
-## 📊 QUICK TEST AFTER SETUP
+### Option B: Manual
+1. Open: https://supabase.com/dashboard/project/_/sql
+2. Copy SQL from: `FIX_CASE_DUPLICATES_SIMPLE.sql`
+3. Paste and click "Run"
 
-Run this to test if everything works:
+## The SQL (Simple Version)
 
 ```sql
--- Check your own onboarding status (replace with your user_id)
-SELECT * FROM user_onboarding_status WHERE user_id = 'YOUR_USER_ID';
+-- Standardize to lowercase
+UPDATE practice_questions 
+SET skill = LOWER(skill),
+    level = LOWER(level);
 
--- Check dashboard stats
-SELECT * FROM user_dashboard_stats LIMIT 1;
-
--- Check test performance
-SELECT * FROM user_test_performance LIMIT 1;
+-- Remove duplicates
+DELETE FROM practice_questions a
+USING practice_questions b
+WHERE a.id > b.id
+  AND LOWER(a.skill) = LOWER(b.skill)
+  AND LOWER(a.level) = LOWER(b.level)
+  AND a.question_text = b.question_text;
 ```
 
----
+## After Running SQL
 
-## ✅ SUCCESS CHECKLIST
+Upload your questions:
+```bash
+npm run upload:upsert questions/go-intermediate.csv
+```
 
-- [ ] Ran `create-onboarding-flow-system-FIXED.sql`
-- [ ] Saw success messages
-- [ ] Ran `verify-onboarding-setup.sql`
-- [ ] All checks show ✅ PASS
-- [ ] Ready to implement frontend!
+## Expected Result
 
----
+```
+✅ Database fixed
+✅ All skills lowercase
+✅ No duplicates
+✅ Upload works perfectly
+```
 
-**File to run:** `create-onboarding-flow-system-FIXED.sql`
-**Verification:** `verify-onboarding-setup.sql`
-**Implementation guide:** `ONBOARDING_IMPLEMENTATION_STEPS.md`
-**Detailed explanation:** `ONBOARDING_SQL_FIXED.md`
+## Files Created
 
-🎉 **You're ready to go!**
+1. **FIX_CASE_DUPLICATES_SIMPLE.sql** ← Use this!
+2. **FIX_CASE_AND_DUPLICATES_SAFE.sql** ← Updated with correct columns
+3. **GET_TABLE_COLUMNS.sql** ← Check your table structure
+4. **QUICK_FIX_NOW.md** ← Quick reference
+5. **RUN_THIS_NOW.md** ← This file
+
+## Ready?
+
+Run this now:
+```bash
+FIX_DATABASE_CASE_NOW.bat
+```
+
+Or manually copy `FIX_CASE_DUPLICATES_SIMPLE.sql` to Supabase!

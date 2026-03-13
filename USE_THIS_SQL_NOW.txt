@@ -1,0 +1,45 @@
+========================================
+STOP! USE THE SIMPLE VERSION
+========================================
+
+You're trying to run: FIX_CASE_AND_DUPLICATES_SAFE.sql
+That one lists all columns and keeps failing!
+
+USE THIS ONE INSTEAD:
+FIX_CASE_DUPLICATES_SIMPLE.sql
+
+========================================
+COPY THIS SQL TO SUPABASE:
+========================================
+
+-- STEP 1: Standardize to lowercase
+UPDATE practice_questions 
+SET skill = LOWER(skill),
+    level = LOWER(level);
+
+-- STEP 2: Remove duplicates (keeps oldest)
+DELETE FROM practice_questions a
+USING practice_questions b
+WHERE a.id > b.id
+  AND LOWER(a.skill) = LOWER(b.skill)
+  AND LOWER(a.level) = LOWER(b.level)
+  AND a.question_text = b.question_text;
+
+-- STEP 3: Verify
+SELECT 
+  skill,
+  level,
+  COUNT(*) as question_count
+FROM practice_questions 
+WHERE skill = 'go'
+GROUP BY skill, level
+ORDER BY level;
+
+========================================
+THAT'S IT! Just copy the above SQL.
+========================================
+
+Then run:
+npm run upload:upsert questions/go-intermediate.csv
+
+DONE!

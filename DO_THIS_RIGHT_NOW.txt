@@ -1,0 +1,41 @@
+========================================
+FIX GO INTERMEDIATE UPLOAD - DO THIS NOW
+========================================
+
+PROBLEM: Column "difficulty" does not exist error
+
+SOLUTION: Use the updated SQL
+
+STEP 1: Run this batch file
+----------------------------
+FIX_DATABASE_CASE_NOW.bat
+
+(It will open the correct SQL file: FIX_CASE_DUPLICATES_SIMPLE.sql)
+
+STEP 2: Upload questions
+------------------------
+npm run upload:upsert questions/go-intermediate.csv
+
+THAT'S IT!
+==========
+
+FILES CREATED:
+- FIX_CASE_DUPLICATES_SIMPLE.sql (USE THIS ONE!)
+- FIX_CASE_AND_DUPLICATES_SAFE.sql (Updated with correct columns)
+- GET_TABLE_COLUMNS.sql (Check your table structure)
+- QUICK_FIX_NOW.md (Quick reference)
+- RUN_THIS_NOW.md (Detailed guide)
+- SQL_FIX_COMPARISON.md (Comparison of versions)
+
+WHAT THE SQL DOES:
+1. Changes all skills to lowercase (Go → go)
+2. Removes duplicate questions
+3. Shows you the results
+
+AFTER RUNNING:
+- All skills will be lowercase
+- No duplicates
+- Upload will work perfectly
+
+RUN THIS NOW:
+FIX_DATABASE_CASE_NOW.bat

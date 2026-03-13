@@ -1,0 +1,191 @@
+========================================
+CHATGPT PROMPT: Fix Go Beginner Questions
+========================================
+
+Copy this entire prompt into ChatGPT to generate the fixed questions:
+
+---
+
+I need you to convert 45 Go programming questions into proper multiple-choice format with 4 options each.
+
+**CRITICAL REQUIREMENTS:**
+1. Each question MUST have exactly 4 distinct answer options (A, B, C, D)
+2. Options should be plausible but only ONE is correct
+3. Keep the original question text, explanation, and topic
+4. Output ONLY the CSV data (no headers, no extra text)
+5. Use proper CSV escaping for commas and quotes
+
+**CSV FORMAT (16 columns):**
+Go,Basic,question_text,option_a,option_b,option_c,option_d,correct_answer,explanation,topic,doc_link,youtube_en,youtube_hi,youtube_ka,youtube_ta,youtube_te
+
+**EXAMPLE OUTPUT:**
+Go,Basic,What is the basic structure of a Go program?,package main with main() function,Only import statements,Just functions without package,HTML-like tags,A,A Go program requires a package declaration (usually 'main') and a main() function as the entry point,Program Structure,https://golang.org/doc/effective_go,https://youtube.com/results?search_query=go+program+structure,https://youtube.com/results?search_query=go+program+structure+hindi,https://youtube.com/results?search_query=go+program+structure+kannada,https://youtube.com/results?search_query=go+program+structure+tamil,https://youtube.com/results?search_query=go+program+structure+telugu
+
+**QUESTIONS TO CONVERT (create realistic MCQ options for each):**
+
+1. What is the basic structure of a Go program?
+   Explanation: package main; import statements; func main() { }
+   Topic: Program Structure
+
+2. How do you write Hello World in Go?
+   Explanation: package main; import "fmt"; func main() { fmt.Println("Hello, World!") }
+   Topic: Hello World
+
+3. What is the difference between Print, Println, and Printf?
+   Explanation: Print() prints without newline, Println() adds newline, Printf() formats output
+   Topic: Print Functions
+
+4. What are Go's basic data types?
+   Explanation: int, float64, string, bool, etc.
+   Topic: Data Types
+
+5. How do you write comments in Go?
+   Explanation: Single-line: // comment, Multi-line: /* comment */
+   Topic: Comments
+
+6. What are operators in Go?
+   Explanation: Arithmetic: + - * / %, Comparison: == != < > <= >=, Logical: && || !
+   Topic: Operators
+
+7. How do you write switch statement in Go?
+   Explanation: switch expression { case value1: case value2: default: }
+   Topic: Switch Statement
+
+8. How do you return values from functions?
+   Explanation: return value or return value1, value2 (multiple returns)
+   Topic: Return Values
+
+9. What are multiple return values in Go?
+   Explanation: Functions can return multiple values: func f() (int, string) { return 1, "hello" }
+   Topic: Multiple Returns
+
+10. How do you handle errors in Go?
+    Explanation: Functions return error as last value, check if err != nil
+    Topic: Error Handling
+
+11. What are slices in Go?
+    Explanation: Dynamic, flexible view into arrays: []int{1, 2, 3} or make([]int, 5)
+    Topic: Slices
+
+12. What is the difference between array and slice?
+    Explanation: Arrays have fixed size, slices are dynamic and reference arrays
+    Topic: Array vs Slice
+
+13. What are maps in Go?
+    Explanation: Key-value pairs: map[string]int{"a": 1, "b": 2}
+    Topic: Maps
+
+14. How do you iterate over arrays/slices/maps?
+    Explanation: for index, value := range slice { } or for key, value := range map { }
+    Topic: Range Loop
+
+15. How do you create instances of structs?
+    Explanation: person := Person{Name: "John", Age: 30} or var person Person then set fields
+    Topic: Struct Instances
+
+16. What is new() function in Go?
+    Explanation: new(Type) allocates memory, zeroes it, returns *Type
+    Topic: new Function
+
+17. What is make() function in Go?
+    Explanation: make(Type, size) creates slices, maps, channels (not for arrays/structs)
+    Topic: make Function
+
+18. What is type switch in Go?
+    Explanation: switch v := i.(type) { case int: case string: default: }
+    Topic: Type Switch
+
+19. How do you send and receive on channels?
+    Explanation: Send: ch <- value, Receive: value := <-ch
+    Topic: Channel Operations
+
+20. What is select statement in Go?
+    Explanation: Waits on multiple channel operations: select { case <-ch1: case ch2 <- value: }
+    Topic: Select Statement
+
+21. How do you build a Go program?
+    Explanation: go build compiles package and dependencies, produces executable
+    Topic: Build Program
+
+22. What is panic in Go?
+    Explanation: panic(message) stops normal execution, begins panicking
+    Topic: Panic
+
+23. What is value vs pointer receiver?
+    Explanation: Value receiver works on copy, pointer receiver works on original
+    Topic: Value vs Pointer Receiver
+
+24. What is blank identifier in Go?
+    Explanation: _ used to ignore values: _, err := functionReturningValueAndError()
+    Topic: Blank Identifier
+
+25. What is iota in Go?
+    Explanation: iota generates successive integer constants: const ( A = iota B C )
+    Topic: Iota
+
+26. What is type alias in Go?
+    Explanation: type MyInt = int creates alias, type MyInt int creates new type
+    Topic: Type Alias
+
+27. What are string literals in Go?
+    Explanation: double quotes for interpreted strings, `backticks` for raw strings
+    Topic: String Literals
+
+28. What is strconv package in Go?
+    Explanation: Standard library for string conversions: Atoi, Itoa, ParseFloat, etc.
+    Topic: Strconv Package
+
+29. What is os package in Go?
+    Explanation: Standard library for OS functionality: file operations, environment, etc.
+    Topic: OS Package
+
+30. What is file handling in Go?
+    Explanation: Use os.Open(), os.Create(), ioutil.ReadFile(), etc.
+    Topic: File Handling
+
+31. What is ioutil package in Go?
+    Explanation: I/O utility functions (deprecated, use os and io packages)
+    Topic: Ioutil Package
+
+32. How do you create HTTP server in Go?
+    Explanation: http.HandleFunc("/", handler); http.ListenAndServe(":8080", nil)
+    Topic: HTTP Server
+
+33. What is context package in Go?
+    Explanation: Standard library for request-scoped values, cancellation, deadlines
+    Topic: Context Package
+
+34. What is sync package in Go?
+    Explanation: Standard library for synchronization primitives: Mutex, WaitGroup, etc.
+    Topic: Sync Package
+
+35. What is the Go Playground?
+    Explanation: Online environment at play.golang.org for writing, running, sharing Go code
+    Topic: Go Playground
+
+36. What is goimports tool?
+    Explanation: Tool that updates Go import lines, adding missing ones and removing unused
+    Topic: Goimports Tool
+
+37. What is static typing in Go?
+    Explanation: Types checked at compile time, cannot change at runtime
+    Topic: Static Typing
+
+38. What is the difference between Go and other languages?
+    Explanation: Go has goroutines, channels, garbage collection, simplicity, fast compilation
+    Topic: Go vs Others
+
+39. What is the Go community like?
+    Explanation: Vibrant community with many libraries, tools, and active development
+    Topic: Go Community
+
+40. What is the future of Go?
+    Explanation: Continued development by Google and community, focus on simplicity and performance
+    Topic: Go Future
+
+**IMPORTANT:** 
+- Generate ALL 40 questions
+- Output ONLY CSV lines (no headers, no markdown, no explanations)
+- Each line must have exactly 16 comma-separated values
+- Escape any commas or quotes in the text properly
+- Make the wrong options plausible but clearly incorrect
