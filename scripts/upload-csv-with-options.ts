@@ -75,8 +75,8 @@ function parseCSV(filePath: string): any[] {
     // Transform to match Supabase schema
     const question = {
       question_id: row.question_id || `q_${Date.now()}_${i}`,
-      skill: row.skill,
-      level: row.level,
+      skill: row.skill?.toLowerCase(), // Always lowercase to prevent duplicates
+      level: row.level?.toLowerCase(), // Always lowercase for consistency
       type: questionType,
       question: row.question,
       // Combine option_a, option_b, option_c, option_d into options array

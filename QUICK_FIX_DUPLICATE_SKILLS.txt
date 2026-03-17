@@ -1,0 +1,93 @@
+╔════════════════════════════════════════════════════════════════╗
+║          FIX DUPLICATE SKILL ROWS - QUICK REFERENCE           ║
+╚════════════════════════════════════════════════════════════════╝
+
+PROBLEM:
+  Dashboard shows duplicate rows:
+  - java (0 questions)
+  - Java (188 questions)
+
+SOLUTION (2 STEPS):
+
+┌────────────────────────────────────────────────────────────────┐
+│ STEP 1: Fix Database (Run Once)                               │
+└────────────────────────────────────────────────────────────────┘
+
+  1. Open Supabase Dashboard → SQL Editor
+  2. Copy this SQL:
+
+     UPDATE practice_questions
+     SET skill = LOWER(skill),
+         level = LOWER(level);
+
+  3. Click "Run"
+  4. Done! ✅
+
+┌────────────────────────────────────────────────────────────────┐
+│ STEP 2: Upload Questions (Already Fixed!)                     │
+└────────────────────────────────────────────────────────────────┘
+
+  Just use the normal upload command:
+
+     npm run upload:upsert questions/java-intermediate.csv
+
+  The script automatically converts to lowercase!
+
+┌────────────────────────────────────────────────────────────────┐
+│ VERIFY IT WORKED                                               │
+└────────────────────────────────────────────────────────────────┘
+
+  Check dashboard:
+  ✅ Each skill appears only ONCE
+  ✅ All questions grouped correctly
+  ✅ No empty rows
+
+┌────────────────────────────────────────────────────────────────┐
+│ FILES TO READ                                                  │
+└────────────────────────────────────────────────────────────────┘
+
+  📄 SOLUTION_DUPLICATE_SKILLS_COMPLETE.md - Full solution
+  📄 DUPLICATE_SKILLS_VISUAL_GUIDE.md - Visual diagrams
+  📄 PREVENT_DUPLICATE_SKILL_ROWS.md - Detailed guide
+  📄 FIX_ALL_SKILLS_CASE_NORMALIZE.sql - SQL to run
+
+┌────────────────────────────────────────────────────────────────┐
+│ WHAT WAS FIXED                                                 │
+└────────────────────────────────────────────────────────────────┘
+
+  ✅ scripts/upload-single-csv.ts
+     - Now converts skill to lowercase
+     - Now converts level to lowercase
+
+  ✅ scripts/upload-csv-with-options.ts
+     - Now converts skill to lowercase
+     - Now converts level to lowercase
+
+┌────────────────────────────────────────────────────────────────┐
+│ RESULT                                                         │
+└────────────────────────────────────────────────────────────────┘
+
+  BEFORE:
+    java  (0 questions)    ← Empty
+    Java  (188 questions)  ← Has data
+
+  AFTER:
+    java  (188 questions)  ← All in one row! ✅
+
+┌────────────────────────────────────────────────────────────────┐
+│ QUICK COMMANDS                                                 │
+└────────────────────────────────────────────────────────────────┘
+
+  # Show SQL to run
+  FIX_DUPLICATE_SKILLS_NOW.bat
+
+  # Upload questions
+  npm run upload:upsert questions/java-intermediate.csv
+
+  # Check database
+  SELECT skill, COUNT(*) FROM practice_questions GROUP BY skill;
+
+╔════════════════════════════════════════════════════════════════╗
+║ STATUS: COMPLETE ✅                                            ║
+║ Upload scripts are fixed and ready to use!                    ║
+╚════════════════════════════════════════════════════════════════╝

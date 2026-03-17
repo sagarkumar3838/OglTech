@@ -1,0 +1,28 @@
+╔════════════════════════════════════════════════════════════════╗
+║  COPY-PASTE THIS INTO SUPABASE SQL EDITOR, THEN CLICK "RUN"   ║
+╚════════════════════════════════════════════════════════════════╝
+
+ALTER TABLE practice_questions DROP CONSTRAINT IF EXISTS practice_questions_level_check;
+ALTER TABLE practice_questions ADD CONSTRAINT practice_questions_level_check CHECK (level IN ('beginner', 'intermediate', 'advanced'));
+UPDATE practice_questions SET skill = LOWER(skill), level = LOWER(level);
+
+╔════════════════════════════════════════════════════════════════╗
+║  WHAT THIS DOES:                                               ║
+╚════════════════════════════════════════════════════════════════╝
+
+1. Removes old constraint (expected capitalized levels)
+2. Adds new constraint (accepts lowercase levels)
+3. Converts all existing data to lowercase
+
+╔════════════════════════════════════════════════════════════════╗
+║  AFTER RUNNING THIS:                                           ║
+╚════════════════════════════════════════════════════════════════╝
+
+✅ No more "practice_questions_level_check" errors
+✅ No more duplicate skill rows in dashboard
+✅ Upload works: npm run upload:upsert questions/java-intermediate.csv
+✅ Dashboard shows: java (188 questions) ← Single row!
+
+╔════════════════════════════════════════════════════════════════╗
+║  DONE! You're all set to upload questions.                     ║
+╚════════════════════════════════════════════════════════════════╝
