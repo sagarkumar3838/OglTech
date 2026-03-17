@@ -1,0 +1,109 @@
+═══════════════════════════════════════════════════════════════
+  QUESTION MANAGEMENT - QUICK COMMANDS
+═══════════════════════════════════════════════════════════════
+
+🆓 SETUP (FREE - RECOMMENDED)
+───────────────────────────────────────────────────────────────
+1. Get FREE Gemini API key: https://makersuite.google.com/app/apikey
+2. Add to .env:
+   GEMINI_API_KEY=AIzaSy-your-key-here
+   AI_PROVIDER=gemini
+
+Alternative (Paid):
+   OPENAI_API_KEY=sk-your-key-here
+   AI_PROVIDER=openai
+
+
+🚀 FASTEST WAY - AI GENERATION (FREE!)
+───────────────────────────────────────────────────────────────
+npm run questions:generate <skill> <level> <count> [topics]
+
+Examples:
+  npm run questions:generate javascript intermediate 20
+  npm run questions:generate python beginner 30 variables loops
+  npm run questions:generate react advanced 15 hooks context
+
+Cost with Gemini: FREE ✅
+Cost with OpenAI: $0.50-$1 per 100 questions
+
+
+📊 INTERACTIVE MANAGER
+───────────────────────────────────────────────────────────────
+npm run questions:manage
+
+Features:
+  1. List all skills
+  2. Count questions
+  3. Add question (interactive)
+  4. Delete questions
+  5. Export to CSV
+
+
+🖥️ WINDOWS USERS
+───────────────────────────────────────────────────────────────
+Double-click: GENERATE_QUESTIONS.bat
+
+
+📤 UPLOAD CSV FILES
+───────────────────────────────────────────────────────────────
+npm run upload:all-csv
+npm run upload:all-csv questions/javascript-beginner.csv
+
+
+🌐 WEB INTERFACE
+───────────────────────────────────────────────────────────────
+Add to your router:
+  import QuestionEditor from '@/pages/QuestionEditor'
+  <Route path="/admin/questions" element={<QuestionEditor />} />
+
+Then visit: http://localhost:5173/admin/questions
+
+
+═══════════════════════════════════════════════════════════════
+  QUICK EXAMPLES
+═══════════════════════════════════════════════════════════════
+
+Add 100 questions for new skill:
+  npm run questions:generate docker beginner 30
+  npm run questions:generate docker intermediate 40
+  npm run questions:generate docker advanced 30
+
+Check what you have:
+  npm run questions:manage
+  (Choose option 1 or 2)
+
+Add single question:
+  npm run questions:manage
+  (Choose option 3)
+
+Export to CSV:
+  npm run questions:manage
+  (Choose option 5)
+
+
+═══════════════════════════════════════════════════════════════
+  TROUBLESHOOTING
+═══════════════════════════════════════════════════════════════
+
+"Missing AI API key"
+  → Option 1 (FREE): Add GEMINI_API_KEY=AIza... to .env
+  → Option 2 (Paid): Add OPENAI_API_KEY=sk-... to .env
+
+"Rate limit exceeded"
+  → Switch to Gemini (no rate limits!)
+  → Set AI_PROVIDER=gemini in .env
+
+"Database error"
+  → Check VITE_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in .env
+
+"CSV format error"
+  → Use AI generation instead of manual CSV editing
+
+
+═══════════════════════════════════════════════════════════════
+  MORE HELP
+═══════════════════════════════════════════════════════════════
+
+Gemini setup: GEMINI_SETUP.md (FREE - Start here!)
+Full guide: EASY_QUESTION_MANAGEMENT.md
+CSV format: question-template.csv
