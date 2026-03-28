@@ -1,0 +1,252 @@
+# AWS SAM Template for Zero-Cost Serverless Architecture
+# Follows AWS Free Tier constraints strictly
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: 'Skill Evaluation Platform - Zero Cost Serverless Architecture'
+
+Parameters:
+  Environment:
+    Type: String
+    Default: 'dev'
+    AllowedValues: ['dev', 'staging', 'prod']
+  
+  ProjectName:
+    Type: String
+    Default: 'skill-eval-platform'
+
+Globals:
+  Function:
+    Runtime: nodejs18.x
+    MemorySize: 128  # Minimum memory for cost optimization
+    Timeout: 30      # Maximum timeout within free tier
+    ReservedConcurrentExecutions: 100  # Prevent unexpected scaling costs
+    Environment:
+      Variables:
+        NODE_ENV: !Ref Environment
+        DYNAMODB_TABLE: !Ref SkillEvalTable
+        REDIS_ENDPOINT: !GetAtt RedisCluster.RedisEndpoint.Address
+
+Resources:
+  # API Gateway with strict throttling
+  SkillEvalApi:
+    Type: AWS::Serverless::Api
+    Properties:
+      StageName: !Ref Environment
+      ThrottleConfig:
+        RateLimit: 5      # 5 requests per second (free tier safe)
+        BurstLimit: 10    # 10 burst requests (free tier safe)
+      Cors:
+        AllowMethods: "'GET,POST,PUT,DELETE,OPTIONS'"
+        AllowHeaders: "'Content-Type,Authorization'"
+        AllowOrigin: "'*'"
+      
+  # DynamoDB Table - Single table design
+  SkillEvalTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub '${ProjectName}-${Environment}'
+      BillingMode: PROVISIONED
+      ProvisionedThroughput:
+        ReadCapacityUnits: 1   # Minimum for free tier
+        WriteCapacityUnits: 1  # Minimum for free tier
+      AttributeDefinitions:
+        - AttributeName: PK
+          AttributeType: S
+        - AttributeName: SK
+          AttributeType: S
+        - AttributeName: GSI1PK
+          AttributeType: S
+        - AttributeName: GSI1SK
+          AttributeType: S
+      KeySchema:
+        - AttributeName: PK
+          KeyType: HASH
+        - AttributeName: SK
+          KeyType: RANGE
+      GlobalSecondaryIndexes:
+        - IndexName: GSI1
+          KeySchema:
+            - AttributeName: GSI1PK
+              KeyType: HASH
+            - AttributeName: GSI1SK
+              KeyType: RANGE
+          ProvisionedThroughput:
+            ReadCapacityUnits: 1
+            WriteCapacityUnits: 1
+          Projection:
+            ProjectionType: ALL
+      TimeToLiveSpecification:
+        AttributeName: ttl
+        Enabled: true
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: true
+
+  # ElastiCache Redis - Single node for free tier
+  RedisSubnetGroup:
+    Type: AWS::ElastiCache::SubnetGroup
+    Properties:
+      Description: Subnet group for Redis cluster
+      SubnetIds:
+        - !Ref PrivateSubnet1
+        - !Ref PrivateSubnet2
+
+  RedisCluster:
+    Type: AWS::ElastiCache::CacheCluster
+    Properties:
+      CacheNodeType: cache.t2.micro  # Free tier eligible
+      Engine: redis
+      NumCacheNodes: 1
+      CacheSubnetGroupName: !Ref RedisSubnetGroup
+      VpcSecurityGroupIds:
+        - !Ref RedisSecurityGroup
+
+  # Lambda Functions
+  AuthFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: lambda/auth/
+      Handler: index.handler
+      Events:
+        AuthApi:
+          Type: Api
+          Properties:
+            RestApiId: !Ref SkillEvalApi
+            Path: /auth/{proxy+}
+            Method: ANY
+
+  QuestionFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: lambda/questions/
+      Handler: index.handler
+      Events:
+        QuestionApi:
+          Type: Api
+          Properties:
+            RestApiId: !Ref SkillEvalApi
+            Path: /questions/{proxy+}
+            Method: ANY
+
+  EvaluationFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: lambda/evaluations/
+      Handler: index.handler
+      Events:
+        EvaluationApi:
+          Type: Api
+          Properties:
+            RestApiId: !Ref SkillEvalApi
+            Path: /evaluations/{proxy+}
+            Method: ANY
+
+  AIFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: lambda/ai/
+      Handler: index.handler
+      MemorySize: 256  # Slightly higher for AI processing
+      Events:
+        AIApi:
+          Type: Api
+          Properties:
+            RestApiId: !Ref SkillEvalApi
+            Path: /ai/{proxy+}
+            Method: ANY
+
+  # SQS Queue for async processing
+  ProcessingQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: !Sub '${ProjectName}-processing-${Environment}'
+      VisibilityTimeoutSeconds: 60
+      MessageRetentionPeriod: 1209600  # 14 days
+      ReceiveMessageWaitTimeSeconds: 20  # Long polling
+
+  # CloudWatch Alarms for monitoring free tier usage
+  LambdaInvocationsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub '${ProjectName}-lambda-invocations-${Environment}'
+      AlarmDescription: 'Monitor Lambda invocations approaching free tier limit'
+      MetricName: Invocations
+      Namespace: AWS/Lambda
+      Statistic: Sum
+      Period: 3600
+      EvaluationPeriods: 1
+      Threshold: 800000  # 80% of 1M free tier limit
+      ComparisonOperator: GreaterThanThreshold
+
+  DynamoDBReadAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub '${ProjectName}-dynamodb-reads-${Environment}'
+      AlarmDescription: 'Monitor DynamoDB read capacity'
+      MetricName: ConsumedReadCapacityUnits
+      Namespace: AWS/DynamoDB
+      Dimensions:
+        - Name: TableName
+          Value: !Ref SkillEvalTable
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 0.8  # 80% of 1 RCU
+      ComparisonOperator: GreaterThanThreshold
+
+  # VPC Configuration (minimal for cost)
+  VPC:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: 10.0.0.0/16
+      EnableDnsHostnames: true
+      EnableDnsSupport: true
+
+  PrivateSubnet1:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref VPC
+      CidrBlock: 10.0.1.0/24
+      AvailabilityZone: !Select [0, !GetAZs '']
+
+  PrivateSubnet2:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref VPC
+      CidrBlock: 10.0.2.0/24
+      AvailabilityZone: !Select [1, !GetAZs '']
+
+  RedisSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Security group for Redis cluster
+      VpcId: !Ref VPC
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 6379
+          ToPort: 6379
+          SourceSecurityGroupId: !Ref LambdaSecurityGroup
+
+  LambdaSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Security group for Lambda functions
+      VpcId: !Ref VPC
+
+Outputs:
+  ApiGatewayUrl:
+    Description: 'API Gateway endpoint URL'
+    Value: !Sub 'https://${SkillEvalApi}.execute-api.${AWS::Region}.amazonaws.com/${Environment}'
+    Export:
+      Name: !Sub '${ProjectName}-api-url-${Environment}'
+
+  DynamoDBTableName:
+    Description: 'DynamoDB table name'
+    Value: !Ref SkillEvalTable
+    Export:
+      Name: !Sub '${ProjectName}-table-${Environment}'
+
+  RedisEndpoint:
+    Description: 'Redis cluster endpoint'
+    Value: !GetAtt RedisCluster.RedisEndpoint.Address
+    Export:
+      Name: !Sub '${ProjectName}-redis-${Environment}'

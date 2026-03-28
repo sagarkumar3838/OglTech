@@ -1,266 +1,107 @@
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import { AuthProvider } from './contexts/AuthContext';
+import React from 'react';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { AWSAuthProvider } from './contexts/AWSAuthContext';
 import { ThemeProvider } from './contexts/ThemeContext';
-import { Toaster } from '@/components/ui/toaster';
-import './config/icons'; // Initialize Font Awesome icons
 import Layout from './components/Layout';
+import ProtectedRoute from './components/ProtectedRoute';
+
+// Import pages
 import Home from './pages/Home';
+import AWSLogin from './pages/AWSLogin';
 import Dashboard from './pages/Dashboard';
-import Careers from './pages/Careers';
-import CareerDetail from './pages/CareerDetail';
-import CareerPaths from './pages/CareerPaths';
-import Evaluation from './pages/Evaluation';
-import Scorecard from './pages/Scorecard';
-import AdminDashboard from './pages/AdminDashboard';
-import AIAssistant from './pages/AIAssistant';
 import Practice from './pages/Practice';
-import PracticeDebug from './pages/PracticeDebug';
-import Analytics from './pages/Analytics';
-import Settings from './pages/Settings';
-import LearningPath from './pages/LearningPath';
+import Evaluation from './pages/Evaluation';
 import Profile from './pages/Profile';
 import ProfileComplete from './pages/ProfileComplete';
-import Login from './pages/Login';
-import NotFound from './pages/NotFound';
-import ProtectedRoute from './components/ProtectedRoute';
-import OGLSection from './pages/OGLSection';
-import OGLProgress from './pages/OGLProgress';
-import About from './pages/About';
-import Contact from './pages/Contact';
-import Privacy from './pages/Privacy';
-import Terms from './pages/Terms';
-import Cookies from './pages/Cookies';
-import Topics from './pages/Topics';
-import TopicReference from './pages/TopicReference';
-import WeakTopicsDashboard from './pages/WeakTopicsDashboard';
-import AdminTopicManager from './pages/AdminTopicManager';
-import Roadmaps from './pages/Roadmaps';
-import Features from './pages/Features';
-import Help from './pages/Help';
-import Leaderboard from './pages/Leaderboard';
-import AdvancedAnalytics from './pages/AdvancedAnalytics';
-import Achievements from './pages/Achievements';
+import AdminDashboard from './pages/AdminDashboard';
+import AIDashboard from './components/AIDashboard';
+import AIAssistant from './pages/AIAssistant';
+
+// Import styles
+import './index.css';
 
 function App() {
   return (
     <ThemeProvider>
-      <AuthProvider>
-        <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-          <Routes>
-            {/* Authentication Routes */}
-            <Route path="/login" element={<Login />} />
-            
-            {/* Protected Dashboard Routes (no outer Layout) */}
-            <Route 
-              path="/dashboard" 
-              element={
-                <ProtectedRoute>
-                  <Dashboard />
-                </ProtectedRoute>
-              } 
-            />
-            
-            <Route 
-              path="/ai-assistant" 
-              element={
-                <ProtectedRoute>
-                  <AIAssistant />
-                </ProtectedRoute>
-              } 
-            />
-            
-            <Route 
-              path="/practice" 
-              element={
-                <ProtectedRoute>
-                  <Practice />
-                </ProtectedRoute>
-              } 
-            />
-            
-            <Route 
-              path="/practice-debug" 
-              element={
-                <ProtectedRoute>
-                  <PracticeDebug />
-                </ProtectedRoute>
-              } 
-            />
-            
-            <Route 
-              path="/analytics" 
-              element={
-                <ProtectedRoute>
-                  <Analytics />
-                </ProtectedRoute>
-              } 
-            />
-            
-            <Route 
-              path="/settings" 
-              element={
-                <ProtectedRoute>
-                  <Settings />
-                </ProtectedRoute>
-              } 
-            />
-            
-            <Route 
-              path="/learning-path" 
-              element={
-                <ProtectedRoute>
-                  <LearningPath />
-                </ProtectedRoute>
-              } 
-            />
-            
-            <Route 
-              path="/profile" 
-              element={
-                <ProtectedRoute>
-                  <Profile />
-                </ProtectedRoute>
-              } 
-            />
-            
-            <Route 
-              path="/profile/complete" 
-              element={
-                <ProtectedRoute>
-                  <ProfileComplete />
-                </ProtectedRoute>
-              } 
-            />
-            
-            <Route 
-              path="/achievements" 
-              element={
-                <ProtectedRoute>
-                  <Achievements />
-                </ProtectedRoute>
-              } 
-            />
-            
-            <Route 
-              path="/advanced-analytics" 
-              element={
-                <ProtectedRoute>
-                  <AdvancedAnalytics />
-                </ProtectedRoute>
-              } 
-            />
-            
-            <Route 
-              path="/leaderboard" 
-              element={
-                <ProtectedRoute>
-                  <Leaderboard />
-                </ProtectedRoute>
-              } 
-            />
-            
-            <Route 
-              path="/weak-topics" 
-              element={
-                <ProtectedRoute>
-                  <WeakTopicsDashboard />
-                </ProtectedRoute>
-              } 
-            />
-            
-            {/* Public Routes with Layout */}
-            <Route path="/" element={<Layout />}>
-              {/* Home Page - / */}
-              <Route index element={<Home />} />
+      <AWSAuthProvider>
+        <Router>
+          <div className="App">
+            <Routes>
+              {/* Public routes */}
+              <Route path="/" element={<Home />} />
+              <Route path="/login" element={<AWSLogin />} />
               
-              {/* About & Contact Pages */}
-              <Route path="about" element={<About />} />
-              <Route path="contact" element={<Contact />} />
+              {/* Protected routes with layout */}
+              <Route path="/dashboard" element={
+                <ProtectedRoute>
+                  <Layout>
+                    <Dashboard />
+                  </Layout>
+                </ProtectedRoute>
+              } />
               
-              {/* Features & Help */}
-              <Route path="features" element={<Features />} />
-              <Route path="help" element={<Help />} />
+              <Route path="/practice" element={
+                <ProtectedRoute>
+                  <Layout>
+                    <Practice />
+                  </Layout>
+                </ProtectedRoute>
+              } />
               
-              {/* Legal Pages */}
-              <Route path="privacy" element={<Privacy />} />
-              <Route path="terms" element={<Terms />} />
-              <Route path="cookies" element={<Cookies />} />
-              
-              {/* Roadmaps - Learning Paths */}
-              <Route path="roadmaps" element={<Roadmaps />} />
-              
-              {/* Topic Reference System */}
-              <Route path="topics" element={<Topics />} />
-              <Route path="topics/:slug" element={<TopicReference />} />
-              
-              {/* Career Routes - /careers */}
-              <Route path="careers" element={<Careers />} />
-              <Route path="careers/:careerSlug" element={<CareerDetail />} />
-              <Route path="/career-paths" element={<CareerPaths />} />
-              
-              {/* OGL Content Developer Nested Routes */}
-              <Route path="careers/ogl-content-developer/journey" element={<OGLSection />} />
-              <Route path="careers/ogl-content-developer/evaluations" element={<OGLSection />} />
-              <Route path="careers/ogl-content-developer/courses" element={<OGLSection />} />
-              <Route path="careers/ogl-content-developer/hands-on" element={<OGLSection />} />
-              <Route path="careers/ogl-content-developer/progress" element={<OGLProgress />} />
-              
-              {/* Evaluation Routes - /evaluation */}
-              <Route 
-                path="evaluation/:skillSlug/:levelSlug/:sessionId" 
-                element={
-                  <ProtectedRoute>
+              <Route path="/evaluation/:skill/:level" element={
+                <ProtectedRoute>
+                  <Layout>
                     <Evaluation />
-                  </ProtectedRoute>
-                } 
-              />
+                  </Layout>
+                </ProtectedRoute>
+              } />
               
-              {/* Backward compatibility for old evaluation URLs */}
-              <Route 
-                path="evaluation/:evaluationId" 
-                element={
-                  <ProtectedRoute>
-                    <Evaluation />
-                  </ProtectedRoute>
-                } 
-              />
+              <Route path="/profile" element={
+                <ProtectedRoute>
+                  <Layout>
+                    <Profile />
+                  </Layout>
+                </ProtectedRoute>
+              } />
               
-              {/* Scorecard Routes - /scorecard */}
-              <Route 
-                path="scorecard/:scorecardSlug" 
-                element={
-                  <ProtectedRoute>
-                    <Scorecard />
-                  </ProtectedRoute>
-                } 
-              />
+              <Route path="/profile-complete" element={
+                <ProtectedRoute>
+                  <Layout>
+                    <ProfileComplete />
+                  </Layout>
+                </ProtectedRoute>
+              } />
               
-              {/* Admin Routes - /admin */}
-              <Route 
-                path="admin" 
-                element={
-                  <ProtectedRoute adminOnly>
+              <Route path="/ai-dashboard" element={
+                <ProtectedRoute>
+                  <Layout>
+                    <AIDashboard />
+                  </Layout>
+                </ProtectedRoute>
+              } />
+              
+              <Route path="/ai-assistant" element={
+                <ProtectedRoute>
+                  <Layout>
+                    <AIAssistant />
+                  </Layout>
+                </ProtectedRoute>
+              } />
+              
+              <Route path="/admin" element={
+                <ProtectedRoute>
+                  <Layout>
                     <AdminDashboard />
-                  </ProtectedRoute>
-                } 
-              />
+                  </Layout>
+                </ProtectedRoute>
+              } />
               
-              <Route 
-                path="admin/topics" 
-                element={
-                  <ProtectedRoute adminOnly>
-                    <AdminTopicManager />
-                  </ProtectedRoute>
-                } 
-              />
-            </Route>
-            
-            {/* 404 Not Found - Catch-all route */}
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-          <Toaster />
+              {/* Redirect unknown routes to dashboard for authenticated users, home for others */}
+              <Route path="*" element={<Navigate to="/dashboard" replace />} />
+            </Routes>
+          </div>
         </Router>
-      </AuthProvider>
+      </AWSAuthProvider>
     </ThemeProvider>
   );
 }
