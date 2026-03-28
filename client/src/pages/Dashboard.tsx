@@ -7,17 +7,10 @@ import { UserProfileCard } from '../components/UserProfileCard';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
-import {
-  CheckCircle,
-  Clock,
-  Target,
-  TrendingUp,
-  Loader2,
-  AlertCircle,
-  History,
-  Trophy,
-  XCircle
-} from 'lucide-react';
+import AchievementSystem from '../components/AchievementSystem';
+import StudyStreakTracker from '../components/StudyStreakTracker';
+// import CRIDashboard from '../components/CRIDashboard'; // Temporarily disabled
+import { Icon } from '../utils/iconManager';
 import { TechIcon } from '../utils/techIcons';
 
 interface UserProgress {
@@ -230,7 +223,7 @@ const Dashboard = () => {
     return (
       <AdminLayout>
         <div className="flex items-center justify-center min-h-screen">
-          <Loader2 className="w-8 h-8 animate-spin text-blue-500" />
+          <Icon name="loading" size={32} className="animate-spin text-blue-500" />
         </div>
       </AdminLayout>
     );
@@ -240,7 +233,7 @@ const Dashboard = () => {
     return (
       <AdminLayout>
         <div className="flex flex-col items-center justify-center min-h-screen p-6">
-          <AlertCircle className="w-16 h-16 text-gray-400 mb-4" />
+          <Icon name="warning" size={64} className="text-gray-400 mb-4" />
           <h2 className="text-2xl font-bold mb-2">No Progress Data</h2>
           <p className="text-gray-600 mb-6 text-center">
             Start by selecting a career and taking some tests
@@ -270,8 +263,17 @@ const Dashboard = () => {
   return (
     <AdminLayout>
       <div className="max-w-5xl mx-auto space-y-6 p-6">
+        {/* Career Readiness Index - Temporarily disabled due to database issues */}
+        {/* <CRIDashboard careerId={userProgress?.career_id} /> */}
+
         {/* User Profile Card */}
         <UserProfileCard />
+
+        {/* Achievement System - Compact View */}
+        <AchievementSystem compact={true} />
+
+        {/* Study Streak Tracker - Compact View */}
+        <StudyStreakTracker compact={true} />
 
         {/* Career Header */}
         <Card className="bg-white shadow-sm border p-6">
@@ -293,7 +295,7 @@ const Dashboard = () => {
           <div className="p-4 rounded-lg border-2 bg-blue-50 border-blue-300">
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-2">
-                <Target className="w-5 h-5 text-blue-600" />
+                <Icon name="target" size={20} className="text-blue-600" />
                 <span className="font-semibold text-gray-900">
                   Overall Progress: {Math.round(overallCompletion)}%
                 </span>
@@ -310,7 +312,7 @@ const Dashboard = () => {
         {recentTests.length > 0 && (
           <Card className="bg-white shadow-sm border p-6">
             <h2 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
-              <History className="w-5 h-5 text-blue-600" />
+              <Icon name="history" size={20} className="text-blue-600" />
               Recent Test History
             </h2>
             <p className="text-sm text-gray-600 mb-4">Your last 5 test results</p>
@@ -347,9 +349,9 @@ const Dashboard = () => {
                         passed ? 'bg-green-100' : 'bg-red-100'
                       }`}>
                         {passed ? (
-                          <Trophy className="w-6 h-6 text-green-600" />
+                          <Icon name="success" size={24} className="text-green-600" />
                         ) : (
-                          <XCircle className="w-6 h-6 text-red-600" />
+                          <Icon name="error" size={24} className="text-red-600" />
                         )}
                       </div>
 
@@ -372,7 +374,7 @@ const Dashboard = () => {
                           <span>{test.correct_count}/{test.total_questions} correct</span>
                           <span>•</span>
                           <span className="flex items-center gap-1">
-                            <Clock className="w-3 h-3" />
+                            <Icon name="clock" size={12} />
                             {timeAgo}
                           </span>
                           <span>•</span>
@@ -424,7 +426,7 @@ const Dashboard = () => {
         {/* Skills Progress */}
         <Card className="bg-white shadow-sm border p-6">
           <h2 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
-            <TrendingUp className="w-5 h-5" />
+            <Icon name="chart" size={20} />
             Your Skills Progress
           </h2>
 
@@ -453,9 +455,9 @@ const Dashboard = () => {
                           <TechIcon name={skill.skill_name.toLowerCase()} size={24} />
                           <h3 className="font-semibold text-gray-900">{skill.skill_name}</h3>
                           {completedCount > 0 ? (
-                            <CheckCircle className="w-5 h-5 text-green-600" />
+                            <Icon name="success" size={20} className="text-green-600" />
                           ) : (
-                            <Clock className="w-5 h-5 text-gray-400" />
+                            <Icon name="clock" size={20} className="text-gray-400" />
                           )}
                         </div>
                         <div className="flex items-center gap-2 text-sm flex-wrap">
@@ -511,7 +513,7 @@ const Dashboard = () => {
         {practiceResults.length > 0 && (
           <Card className="bg-white shadow-sm border p-6">
             <h2 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
-              <Trophy className="w-5 h-5" />
+              <Icon name="graduation" size={20} />
               Practice Test Results
             </h2>
             <div className="space-y-3">
@@ -563,7 +565,7 @@ const Dashboard = () => {
                           </span>
                           <span>•</span>
                           <span className="flex items-center gap-1">
-                            <Clock className="w-3 h-3" />
+                            <Icon name="clock" size={12} />
                             {timeAgo}
                           </span>
                         </div>
@@ -650,30 +652,38 @@ const Dashboard = () => {
         {/* Quick Actions */}
         <Card className="bg-white shadow-sm border p-6">
           <h2 className="text-xl font-bold text-gray-900 mb-4">Quick Actions</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <Button
               variant="outline"
-              className="h-auto py-4 flex flex-col items-center gap-2"
+              className="h-auto py-4 flex flex-col items-center gap-2 hover:bg-blue-50 hover:border-blue-300"
               onClick={() => navigate('/practice')}
             >
-              <Target className="w-6 h-6" />
+              <Icon name="target" size={24} className="text-blue-600" />
               <span>Take Assessment</span>
             </Button>
             <Button
               variant="outline"
-              className="h-auto py-4 flex flex-col items-center gap-2"
-              onClick={() => navigate('/learning-path')}
+              className="h-auto py-4 flex flex-col items-center gap-2 hover:bg-green-50 hover:border-green-300"
+              onClick={() => navigate('/leaderboard')}
             >
-              <TrendingUp className="w-6 h-6" />
-              <span>View Learning Path</span>
+              <Icon name="trophy" size={24} className="text-green-600" />
+              <span>View Leaderboard</span>
             </Button>
             <Button
               variant="outline"
-              className="h-auto py-4 flex flex-col items-center gap-2"
-              onClick={() => navigate('/careers')}
+              className="h-auto py-4 flex flex-col items-center gap-2 hover:bg-purple-50 hover:border-purple-300"
+              onClick={() => navigate('/advanced-analytics')}
             >
-              <CheckCircle className="w-6 h-6" />
-              <span>View All Careers</span>
+              <Icon name="chart" size={24} className="text-purple-600" />
+              <span>Advanced Analytics</span>
+            </Button>
+            <Button
+              variant="outline"
+              className="h-auto py-4 flex flex-col items-center gap-2 hover:bg-orange-50 hover:border-orange-300"
+              onClick={() => navigate('/learning-path')}
+            >
+              <Icon name="book" size={24} className="text-orange-600" />
+              <span>Learning Path</span>
             </Button>
           </div>
         </Card>

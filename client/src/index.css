@@ -1,3 +1,6 @@
+/* Devicon CSS for programming language icons */
+@import url('https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -59,6 +62,7 @@ body {
   background-color: var(--bg-primary);
   color: var(--text-primary);
   transition: background-color 0.3s ease, color 0.3s ease;
+  position: relative; /* Fix for scroll offset calculation warning */
 }
 
 code {

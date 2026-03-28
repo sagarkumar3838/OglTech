@@ -1,30 +1,8 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { 
-  LayoutDashboard, 
-  User, 
-  MessageSquare, 
-  Settings,
-  Menu,
-  X,
-  Bell,
-  Search,
-  BookOpen,
-  Target,
-  BarChart3,
-  FileCheck,
-  HelpCircle,
-  Home,
-  BarChart
-} from 'lucide-react';
-import { 
-  DocumentTextIcon as FileText,
-} from '@heroicons/react/24/outline';
-import UilSignOutAlt from '@iconscout/react-unicons/icons/uil-sign-out-alt';
+import { Icon } from '../utils/iconManager';
 import { useAuth } from '../contexts/AuthContext';
-
-// Create wrapper for LogOut icon
-const LogOut = (props: any) => <UilSignOutAlt {...props} />;
+import NotificationSystem from './NotificationSystem';
 
 interface AdminLayoutProps {
   children: React.ReactNode;
@@ -59,15 +37,14 @@ export function AdminLayout({ children }: AdminLayoutProps) {
   };
 
   const navigation = [
-    { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
-    { name: 'Careers', href: '/careers', icon: Target },
-    { name: 'Practice', href: '/practice', icon: HelpCircle },
-    { name: 'Learning Path', href: '/learning-path', icon: BookOpen },
-    { name: 'Analytics', href: '/analytics', icon: BarChart3 },
-    { name: 'Profile', href: '/profile', icon: User },
- 
-    { name: 'AI Assistant', href: '/ai-assistant', icon: MessageSquare },
-    { name: 'Settings', href: '/settings', icon: Settings },
+    { name: 'Dashboard', href: '/dashboard', icon: 'dashboard' },
+    { name: 'Practice', href: '/practice', icon: 'help' },
+    { name: 'Leaderboard', href: '/leaderboard', icon: 'trophy' },
+    { name: 'Achievements', href: '/achievements', icon: 'star' },
+    { name: 'Analytics', href: '/advanced-analytics', icon: 'analytics' },
+    { name: 'Learning Path', href: '/learning-path', icon: 'book' },
+    { name: 'AI Assistant', href: '/ai-assistant', icon: 'message' },
+    { name: 'Profile', href: '/profile', icon: 'user' },
   ];
 
   const isActive = (href: string) => {
@@ -94,14 +71,13 @@ export function AdminLayout({ children }: AdminLayoutProps) {
               to="/" 
               className="flex items-center space-x-2 cursor-pointer hover:opacity-80 transition-opacity flex-shrink-0"
             >
-              <BarChart className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+              <Icon name="chart" size={24} className="text-blue-600 dark:text-blue-400" />
               <span className="text-xl font-bold text-blue-600 dark:text-blue-400 whitespace-nowrap">OGL SkillEval</span>
             </Link>
 
             {/* Navigation Links */}
             <div className="hidden lg:flex items-center space-x-1 flex-1 justify-center">
               {navigation.map((item) => {
-                const Icon = item.icon;
                 return (
                   <Link
                     key={item.name}
@@ -112,14 +88,47 @@ export function AdminLayout({ children }: AdminLayoutProps) {
                         : 'text-gray-700 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:text-blue-700 dark:hover:text-blue-300'
                     }`}
                   >
-                    <Icon className={`mr-1.5 h-4 w-4 ${isActive(item.href) ? 'text-blue-700 dark:text-blue-300' : 'text-gray-400 dark:text-gray-500'}`} />
+                    <Icon 
+                      name={item.icon} 
+                      size={16} 
+                      className={`mr-1.5 ${isActive(item.href) ? 'text-blue-700 dark:text-blue-300' : 'text-gray-400 dark:text-gray-500'}`} 
+                    />
                     {item.name}
                   </Link>
                 );
               })}
             </div>
 
-           
+            {/* Right side - Notifications and User Menu */}
+            <div className="flex items-center space-x-4">
+              <NotificationSystem compact={true} />
+              
+              {/* Mobile menu button */}
+              <button
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                className="lg:hidden p-2 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-800 transition-colors"
+              >
+                <Icon name={mobileMenuOpen ? 'close' : 'menu'} size={20} />
+              </button>
+
+              {/* User Avatar - Desktop */}
+              <div className="hidden lg:flex items-center space-x-3">
+                <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white font-semibold text-sm">
+                  {getUserInitials()}
+                </div>
+                <div className="text-sm">
+                  <div className="font-medium text-gray-900 dark:text-gray-100">{getDisplayName()}</div>
+                  <div className="text-gray-500 dark:text-gray-400 text-xs">{getEmail()}</div>
+                </div>
+                <button
+                  onClick={handleSignOut}
+                  className="p-2 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-800 transition-colors"
+                  title="Sign Out"
+                >
+                  <Icon name="logout" size={16} />
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </nav>
@@ -133,7 +142,6 @@ export function AdminLayout({ children }: AdminLayoutProps) {
                 Navigation
               </div>
               {navigation.map((item) => {
-                const Icon = item.icon;
                 return (
                   <Link
                     key={item.name}
@@ -146,7 +154,9 @@ export function AdminLayout({ children }: AdminLayoutProps) {
                     onClick={() => setMobileMenuOpen(false)}
                   >
                     <Icon 
-                      className={`mr-3 h-5 w-5 ${
+                      name={item.icon} 
+                      size={20} 
+                      className={`mr-3 ${
                         isActive(item.href) ? 'text-blue-700 dark:text-blue-300' : 'text-gray-400 dark:text-gray-500'
                       }`} 
                     />
@@ -162,7 +172,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
                   }}
                   className="w-full flex items-center justify-start px-4 py-3 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-red-50 dark:hover:bg-red-900/20 hover:text-red-700 dark:hover:text-red-400 rounded-xl transition-colors"
                 >
-                  <LogOut className="mr-3 h-5 w-5" />
+                  <Icon name="logout" size={20} className="mr-3" />
                   Sign Out
                 </button>
               </div>

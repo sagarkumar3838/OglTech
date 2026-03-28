@@ -18,6 +18,8 @@ const ProtectedRoute = ({ children, adminOnly = false }: ProtectedRouteProps) =>
   if (adminOnly) {
     // Check if user has admin role
     // This would require custom claims or database check
+    // For now, allow all authenticated users to access admin (temporary)
+    console.log('Admin access granted for testing purposes');
   }
 
   return <>{children}</>;

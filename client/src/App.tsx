@@ -37,12 +37,15 @@ import AdminTopicManager from './pages/AdminTopicManager';
 import Roadmaps from './pages/Roadmaps';
 import Features from './pages/Features';
 import Help from './pages/Help';
+import Leaderboard from './pages/Leaderboard';
+import AdvancedAnalytics from './pages/AdvancedAnalytics';
+import Achievements from './pages/Achievements';
 
 function App() {
   return (
     <ThemeProvider>
       <AuthProvider>
-        <Router>
+        <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
           <Routes>
             {/* Authentication Routes */}
             <Route path="/login" element={<Login />} />
@@ -125,6 +128,33 @@ function App() {
               element={
                 <ProtectedRoute>
                   <ProfileComplete />
+                </ProtectedRoute>
+              } 
+            />
+            
+            <Route 
+              path="/achievements" 
+              element={
+                <ProtectedRoute>
+                  <Achievements />
+                </ProtectedRoute>
+              } 
+            />
+            
+            <Route 
+              path="/advanced-analytics" 
+              element={
+                <ProtectedRoute>
+                  <AdvancedAnalytics />
+                </ProtectedRoute>
+              } 
+            />
+            
+            <Route 
+              path="/leaderboard" 
+              element={
+                <ProtectedRoute>
+                  <Leaderboard />
                 </ProtectedRoute>
               } 
             />

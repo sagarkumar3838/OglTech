@@ -1,173 +1,154 @@
-# Supabase Migration Guide
+# 🚀 Supabase Migration Guide - Enterprise AI Security System
 
-## ✅ What's Already Done
+## Step-by-Step Instructions
 
-1. ✅ SQL schema created (`supabase-schema.sql`)
-2. ✅ SQL executed in Supabase (you confirmed this)
-3. ✅ 8 OGL careers seeded in Supabase
-4. ✅ Frontend updated to use Supabase (Careers.tsx, Dashboard.tsx, CareerDetail.tsx)
-5. ✅ Supabase client configured (`client/src/config/supabase.ts`)
+### **Step 1: Open Supabase SQL Editor**
+1. Go to your Supabase project dashboard
+2. Click on "SQL Editor" in the left sidebar
+3. Click "New Query" to create a new SQL script
 
-## 🔑 Step 1: Get the Correct Supabase API Key
+### **Step 2: Copy and Run the Migration**
+1. Open the `enterprise-ai-security-migration.sql` file
+2. **Copy ALL the content** (Ctrl+A, then Ctrl+C)
+3. **Paste it into the Supabase SQL Editor** (Ctrl+V)
+4. Click **"Run"** button to execute the migration
 
-Your current API key seems incorrect. Follow these steps:
+### **Step 3: Verify the Migration**
+1. Create another new query in Supabase SQL Editor
+2. Copy and paste this verification script:
 
-1. Go to: https://supabase.com/dashboard/project/ksjgsgebjnpwyycnptom/settings/api
+```sql
+-- Quick verification script
+SELECT 'Checking tables...' as status;
 
-2. You'll see two keys:
-   - **anon / public** key (this is what you need)
-   - **service_role** key (DO NOT use this in frontend)
+-- Check if all security tables exist
+SELECT 
+    table_name,
+    'EXISTS' as status
+FROM information_schema.tables 
+WHERE table_schema = 'public' 
+AND table_name IN (
+    'security_events', 'blocked_ips', 'rate_limits',
+    'ai_provider_stats', 'evaluation_audit_log', 'user_security_profiles'
+)
+ORDER BY table_name;
 
-3. Copy the **anon public** key (it should be a long JWT token starting with `eyJ...`)
+-- Check RLS status
+SELECT 
+    tablename,
+    CASE WHEN rowsecurity THEN 'RLS ENABLED' ELSE 'RLS DISABLED' END as rls_status
+FROM pg_tables 
+WHERE tablename IN (
+    'security_events', 'blocked_ips', 'rate_limits',
+    'ai_provider_stats', 'evaluation_audit_log', 'user_security_profiles'
+)
+ORDER BY tablename;
 
-4. Update your `.env` files:
+-- Check functions
+SELECT 
+    routine_name,
+    'EXISTS' as status
+FROM information_schema.routines 
+WHERE routine_schema = 'public'
+AND routine_name IN (
+    'update_user_security_profile',
+    'cleanup_old_rate_limits', 
+    'get_security_dashboard_stats'
+)
+ORDER BY routine_name;
 
-### Update `client/.env`:
-```env
-VITE_SUPABASE_URL=https://ksjgsgebjnpwyycnptom.supabase.co
-VITE_SUPABASE_ANON_KEY=<paste_your_correct_anon_key_here>
+SELECT 'Migration verification complete!' as result;
 ```
 
-### Update root `.env`:
-```env
-VITE_SUPABASE_URL=https://ksjgsgebjnpwyycnptom.supabase.co
-VITE_SUPABASE_ANON_KEY=<paste_your_correct_anon_key_here>
+3. Click **"Run"** to verify everything was created correctly
+
+### **Step 4: Test the System**
+Run this test script to make sure everything works:
+
+```sql
+-- Test security event insertion
+INSERT INTO security_events (event_type, severity, details)
+VALUES (
+    'test_event',
+    'low',
+    '{"test": true, "message": "Testing security system"}'
+);
+
+-- Test dashboard stats function
+SELECT * FROM get_security_dashboard_stats();
+
+-- Test cleanup function
+SELECT cleanup_old_rate_limits() as cleaned_records;
+
+-- Check if user security profile exists
+SELECT 
+    user_id,
+    trust_score,
+    security_violations_count
+FROM user_security_profiles 
+LIMIT 5;
+
+-- Clean up test data
+DELETE FROM security_events WHERE event_type = 'test_event';
+
+SELECT 'All tests passed! ✅' as test_result;
 ```
 
-## 📊 Step 2: Verify Data in Supabase
+## 🎯 **Expected Results**
 
-Go to your Supabase dashboard and check the tables:
+After running the migration, you should see:
 
-1. **Table Editor**: https://supabase.com/dashboard/project/ksjgsgebjnpwyycnptom/editor
+### **Tables Created (6 tables)**
+- ✅ `security_events`
+- ✅ `blocked_ips` 
+- ✅ `rate_limits`
+- ✅ `ai_provider_stats`
+- ✅ `evaluation_audit_log`
+- ✅ `user_security_profiles`
 
-2. You should see these tables:
-   - ✅ **careers** (should have 8 rows)
-   - ✅ **user_progress** (empty for now)
-   - ✅ **questions** (empty for now)
-   - ✅ **evaluations** (empty for now)
-   - ✅ **submissions** (empty for now)
-   - ✅ **scorecards** (empty for now)
-   - ✅ **evaluation_cache** (empty for now)
+### **RLS Enabled**
+All tables should show "RLS ENABLED"
 
-3. Click on **careers** table and verify you see:
-   - OGL Developer
-   - OGL Tester
-   - OGL Frontend Developer
-   - OGL Backend Developer
-   - OGL DevOps Developer
-   - OGL Cloud Developer
-   - OGL QA Developer
-   - OGL Content Developer
+### **Functions Created (5 functions)**
+- ✅ `update_user_security_profile`
+- ✅ `cleanup_old_rate_limits`
+- ✅ `get_security_dashboard_stats`
+- ✅ `check_ip_for_blocking`
+- ✅ `update_ai_provider_stats`
 
-## 🔄 Step 3: Migrate Firebase Data (Optional)
-
-If you have existing data in Firebase (questions, evaluations, user progress), you need to migrate it:
-
-### Option A: Manual Migration (Recommended for small data)
-
-1. Go to Firebase Console: https://console.firebase.google.com/project/mentorai1998/firestore
-
-2. For each collection, export the data and manually insert into Supabase
-
-### Option B: Automated Migration Script
-
-1. Update Firestore rules to allow read access temporarily:
-   ```
-   rules_version = '2';
-   service cloud.firestore {
-     match /databases/{database}/documents {
-       match /{document=**} {
-         allow read: if true;  // Temporary for migration
-       }
-     }
-   }
-   ```
-
-2. Fix the Supabase anon key in `scripts/migrate-firebase-to-supabase.ts`
-
-3. Run the migration:
-   ```bash
-   npx tsx scripts/migrate-firebase-to-supabase.ts
-   ```
-
-4. Restore Firestore rules after migration
-
-## 🧪 Step 4: Test the Application
-
-1. Build the frontend:
-   ```bash
-   cd client
-   npm run build
-   ```
-
-2. Test locally:
-   ```bash
-   npm run dev
-   ```
-
-3. Open http://localhost:5173 and check:
-   - ✅ Careers page shows all 8 careers
-   - ✅ Dashboard shows career cards
-   - ✅ Career detail pages load correctly
-
-## 🚀 Step 5: Deploy
-
-Once everything works locally:
-
-```bash
-firebase deploy --only hosting
+### **Success Message**
+You should see this at the end:
+```
+✅ Enterprise AI Security Migration completed successfully!
+📊 Created 6 security tables with RLS enabled
+🔒 Applied comprehensive RLS policies for user/admin access
+⚡ Added performance indexes on all frequently queried columns
+🔧 Created security functions and triggers
+📈 Set up monitoring views and dashboard functions
+🎯 Ready for production use with enterprise-grade security!
 ```
 
-Your app will be live at: https://mentorai1998.web.app
+## 🚨 **Troubleshooting**
 
-## 🔐 Important: Row Level Security (RLS)
+### **If you get permission errors:**
+Make sure you're using the service role key or have admin permissions in Supabase.
 
-The SQL schema already set up RLS policies:
+### **If tables already exist:**
+The migration uses `CREATE TABLE IF NOT EXISTS` so it's safe to run multiple times.
 
-- **Careers**: Everyone can read, authenticated users can write
-- **User Progress**: Users can only see their own progress
-- **Questions**: Authenticated users can read
-- **Evaluations**: Users can only see their own evaluations
-- **Submissions**: Users can only see their own submissions
-- **Scorecards**: Users can only see their own scorecards
+### **If you see function errors:**
+Some functions might need to be created with `SECURITY DEFINER` - this is normal and handled in the migration.
 
-## 📝 Current Status
+### **If RLS policies fail:**
+Make sure you have a `user_profiles` table with a `role` column, or modify the policies to match your auth setup.
 
-### ✅ Working:
-- Supabase database created
-- 8 careers seeded
-- Frontend updated to use Supabase
-- Build successful
+## 🔧 **Next Steps**
 
-### ⏳ Pending:
-- Correct Supabase anon key needed
-- Firebase data migration (if you have existing data)
-- Testing with real user authentication
-- Deployment
+After successful migration:
 
-## 🆘 Troubleshooting
+1. **Update your environment variables** with AI provider API keys
+2. **Test the secure AI evaluation service** 
+3. **Set up monitoring dashboards** using the created views
+4. **Configure rate limits** based on your AI provider quotas
 
-### Error: "Invalid API key"
-- Get the correct anon key from Supabase dashboard
-- Make sure you're using the **anon/public** key, not service_role
-
-### Error: "Row Level Security policy violation"
-- Check that RLS policies were created (they should be from the SQL script)
-- For careers table, reading should work without authentication
-
-### Careers not showing
-- Verify careers exist in Supabase Table Editor
-- Check browser console for errors
-- Verify Supabase URL and key are correct
-
-## 📞 Next Steps
-
-1. Get the correct Supabase anon key
-2. Update `.env` files
-3. Test the connection: `npx tsx scripts/test-supabase-connection.ts`
-4. Build and test locally
-5. Deploy to Firebase Hosting
-
----
-
-**Need Help?** Check the Supabase dashboard for any errors or contact support.
+The system is now ready for enterprise-grade AI code evaluation with comprehensive security monitoring!

@@ -81,39 +81,47 @@ const Login = () => {
         <form onSubmit={handleSubmit} className="space-y-5">
           {isSignup && (
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="displayName" className="block text-sm font-medium text-gray-700 mb-2">
                 Full Name
               </label>
               <input
+                id="displayName"
+                name="displayName"
                 type="text"
                 value={displayName}
                 onChange={(e: ChangeEvent<HTMLInputElement>) => setDisplayName(e.target.value)}
                 className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
                 placeholder="John Doe"
                 required={isSignup}
+                autoComplete="name"
               />
             </div>
           )}
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
               Email Address
             </label>
             <input
+              id="email"
+              name="email"
               type="email"
               value={email}
               onChange={(e: ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)}
               className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
               placeholder="you@example.com"
               required
+              autoComplete="email"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-2">
               Password
             </label>
             <input
+              id="password"
+              name="password"
               type="password"
               value={password}
               onChange={(e: ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)}
@@ -121,6 +129,7 @@ const Login = () => {
               placeholder="••••••••"
               required
               minLength={6}
+              autoComplete={isSignup ? "new-password" : "current-password"}
             />
             {isSignup && (
               <p className="text-xs text-gray-500 mt-1">

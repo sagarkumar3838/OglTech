@@ -19,6 +19,7 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^0.20.0",
     "@supabase/supabase-js": "^2.39.0",
+    "@types/node-fetch": "^2.6.13",
     "axios": "^1.6.7",
     "cors": "^2.8.5",
     "dotenv": "^16.4.1",
@@ -29,6 +30,7 @@
     "groq-sdk": "^0.3.0",
     "mongodb": "^7.0.0",
     "mongoose": "^9.1.5",
+    "node-fetch": "^3.3.2",
     "openai": "^4.28.0",
     "rate-limit-redis": "^4.2.0",
     "uuid": "^9.0.1"

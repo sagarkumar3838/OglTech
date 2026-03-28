@@ -1058,12 +1058,15 @@ const Evaluation = () => {
             </div>
             <div className="flex items-center space-x-3">
               <input
+                id="answer-input"
+                name="answer"
                 type="text"
                 value={answers[currentQuestionIndex] || ''}
                 onChange={(e) => handleAnswerSelect(e.target.value)}
                 placeholder="Type your answer here..."
                 className="flex-1 p-4 text-lg border-2 border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none"
                 autoFocus
+                autoComplete="off"
               />
               <VoiceInputButton
                 onTranscript={(text) => {

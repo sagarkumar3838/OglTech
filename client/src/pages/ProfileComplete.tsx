@@ -192,14 +192,17 @@ const ProfileComplete = () => {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label htmlFor="fullName" className="block text-sm font-medium text-gray-700 mb-2">
                     Full Name *
                   </label>
                   <Input
+                    id="fullName"
+                    name="fullName"
                     placeholder="John Doe"
                     value={profileData.fullName}
                     onChange={(e) => setProfileData({ ...profileData, fullName: e.target.value })}
                     className="text-lg"
+                    autoComplete="name"
                   />
                 </div>
 
@@ -234,13 +237,16 @@ const ProfileComplete = () => {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label htmlFor="currentRole" className="block text-sm font-medium text-gray-700 mb-2">
                     Current Role *
                   </label>
                   <Input
+                    id="currentRole"
+                    name="currentRole"
                     placeholder="e.g., Frontend Developer, Student, Career Changer"
                     value={profileData.currentRole}
                     onChange={(e) => setProfileData({ ...profileData, currentRole: e.target.value })}
+                    autoComplete="organization-title"
                   />
                 </div>
 
@@ -272,25 +278,34 @@ const ProfileComplete = () => {
                   <div className="flex items-center gap-2">
                     <Github className="w-5 h-5 text-gray-400" />
                     <Input
+                      id="githubUrl"
+                      name="githubUrl"
                       placeholder="GitHub URL"
                       value={profileData.githubUrl}
                       onChange={(e) => setProfileData({ ...profileData, githubUrl: e.target.value })}
+                      autoComplete="url"
                     />
                   </div>
                   <div className="flex items-center gap-2">
                     <Linkedin className="w-5 h-5 text-gray-400" />
                     <Input
+                      id="linkedinUrl"
+                      name="linkedinUrl"
                       placeholder="LinkedIn URL"
                       value={profileData.linkedinUrl}
                       onChange={(e) => setProfileData({ ...profileData, linkedinUrl: e.target.value })}
+                      autoComplete="url"
                     />
                   </div>
                   <div className="flex items-center gap-2">
                     <Twitter className="w-5 h-5 text-gray-400" />
                     <Input
+                      id="twitterUrl"
+                      name="twitterUrl"
                       placeholder="Twitter URL"
                       value={profileData.twitterUrl}
                       onChange={(e) => setProfileData({ ...profileData, twitterUrl: e.target.value })}
+                      autoComplete="url"
                     />
                   </div>
                 </div>
@@ -316,10 +331,13 @@ const ProfileComplete = () => {
                   </label>
                   <div className="flex gap-2 mb-3">
                     <Input
+                      id="skillInput"
+                      name="skillInput"
                       placeholder="Add a skill..."
                       value={tempSkill}
                       onChange={(e) => setTempSkill(e.target.value)}
                       onKeyPress={(e) => e.key === 'Enter' && handleAddSkill(tempSkill)}
+                      autoComplete="off"
                     />
                     <Button onClick={() => handleAddSkill(tempSkill)}>Add</Button>
                   </div>
@@ -356,10 +374,13 @@ const ProfileComplete = () => {
                   </label>
                   <div className="flex gap-2 mb-3">
                     <Input
+                      id="interestInput"
+                      name="interestInput"
                       placeholder="Add an interest..."
                       value={tempInterest}
                       onChange={(e) => setTempInterest(e.target.value)}
                       onKeyPress={(e) => e.key === 'Enter' && handleAddInterest(tempInterest)}
+                      autoComplete="off"
                     />
                     <Button onClick={() => handleAddInterest(tempInterest)}>Add</Button>
                   </div>
@@ -411,10 +432,13 @@ const ProfileComplete = () => {
                   </label>
                   <div className="flex gap-2 mb-3">
                     <Input
+                      id="goalInput"
+                      name="goalInput"
                       placeholder="e.g., Master React, Get AWS Certified..."
                       value={tempGoal}
                       onChange={(e) => setTempGoal(e.target.value)}
                       onKeyPress={(e) => e.key === 'Enter' && handleAddGoal(tempGoal)}
+                      autoComplete="off"
                     />
                     <Button onClick={() => handleAddGoal(tempGoal)}>Add</Button>
                   </div>

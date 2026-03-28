@@ -240,11 +240,14 @@ export default function TopicsPage() {
           <div className="relative">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
             <Input
+              id="topicSearch"
+              name="topicSearch"
               type="text"
               placeholder="Search topics..."
               value={searchQuery}
               onChange={(e) => handleSearch(e.target.value)}
               className="pl-10 h-12 text-lg"
+              autoComplete="off"
             />
           </div>
         </div>

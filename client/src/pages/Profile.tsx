@@ -300,6 +300,8 @@ export default function Profile() {
                     </button>
                   </div>
                   <input
+                    id="avatar-upload"
+                    name="avatar"
                     ref={fileInputRef}
                     type="file"
                     accept="image/*"
