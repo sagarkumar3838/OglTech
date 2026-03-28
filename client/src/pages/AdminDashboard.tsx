@@ -3,6 +3,7 @@ import { Users, FileText, TrendingUp, Activity, Upload, Code, Database } from 'l
 import { adminService, AdminUserPerformance, AdminQuestionAnalytics, AdminStats } from '../services/adminService';
 import { CsvImportManager } from '../components/admin/CsvImportManager';
 import { EnhancedCsvImportManager } from '../components/admin/EnhancedCsvImportManager';
+import { SystemDesignAdminDashboard } from '../components/admin/SystemDesignAdminDashboard';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
 
 export default function AdminDashboard() {
