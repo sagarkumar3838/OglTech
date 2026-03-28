@@ -22,3 +22,10 @@ SETUP_AI_CHAT.md
 **/.env
 **/.env.local
 **/.env.*.local
+
+# Large files that shouldn't be in git
+*.exe
+*.msi
+*.dmg
+*.pkg
+OllamaSetup.exe
