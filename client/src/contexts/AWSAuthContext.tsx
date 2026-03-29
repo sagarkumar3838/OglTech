@@ -1,3 +1,12 @@
+// ============================================================
+// AWS Authentication Context - TEMPORARILY DISABLED
+// Reason: AWS API Gateway is pending activation (24hrs).
+// Authentication is now handled by Supabase (AuthContext.tsx).
+// To re-enable: uncomment this file and swap AuthProvider back
+// to AWSAuthProvider in App.tsx.
+// ============================================================
+
+/*
 // AWS Authentication Context - Production-ready auth management
 import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 import awsApiService, { AuthResponse } from '../services/awsApiService';
@@ -170,3 +179,4 @@ export const withAWSAuth = <P extends object>(
 };
 
 export default AuthContext;
+*/

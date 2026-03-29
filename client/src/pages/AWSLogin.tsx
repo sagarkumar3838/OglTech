@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { useAWSAuth } from '../contexts/AWSAuthContext';
+import { useAuth } from '../contexts/AuthContext';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
@@ -15,36 +15,38 @@ const AWSLogin: React.FC = () => {
   const [displayName, setDisplayName] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  
-  const { login, register, error, clearError, isAuthenticated } = useAWSAuth();
+  const [error, setError] = useState<string | null>(null);
+
+  const { signIn, signUp, user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
   useEffect(() => {
-    if (isAuthenticated) {
-      const from = location.state?.from?.pathname || '/dashboard';
+    if (user) {
+      const from = (location.state as any)?.from?.pathname || '/dashboard';
       navigate(from, { replace: true });
     }
-  }, [isAuthenticated, navigate, location]);
+  }, [user, navigate, location]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
-    if (!email || !password || (!isLogin && !displayName)) {
-      return;
-    }
+    if (!email || !password || (!isLogin && !displayName)) return;
 
     setIsSubmitting(true);
-    clearError();
+    setError(null);
 
     try {
       if (isLogin) {
-        await login(email, password);
+        const { error: signInError } = await signIn(email, password);
+        if (signInError) throw signInError;
       } else {
-        await register(email, password, displayName);
+        const { error: signUpError } = await signUp(email, password, {
+          display_name: displayName,
+        });
+        if (signUpError) throw signUpError;
       }
-    } catch (error) {
-      // Error handled by context
+    } catch (err: any) {
+      setError(err.message || (isLogin ? 'Login failed' : 'Registration failed'));
     } finally {
       setIsSubmitting(false);
     }
@@ -63,10 +65,9 @@ const AWSLogin: React.FC = () => {
             {isLogin ? 'Welcome Back' : 'Join SkillEval'}
           </h1>
           <p className="text-gray-300">
-            {isLogin 
-              ? 'Sign in to continue your learning journey' 
-              : 'Create your account and start evaluating skills'
-            }
+            {isLogin
+              ? 'Sign in to continue your learning journey'
+              : 'Create your account and start evaluating skills'}
           </p>
         </div>
 
@@ -90,12 +91,13 @@ const AWSLogin: React.FC = () => {
                     onChange={(e) => setDisplayName(e.target.value)}
                     placeholder="Enter your display name"
                     required={!isLogin}
+                    autoComplete="name"
                     className="bg-white/10 border-white/20 text-white placeholder-gray-400"
                   />
                 </div>
               )}
 
- <div className="space-y-2">
+              <div className="space-y-2">
                 <Label htmlFor="email" className="text-gray-200">
                   Email Address
                 </Label>
@@ -106,6 +108,7 @@ const AWSLogin: React.FC = () => {
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Enter your email"
                   required
+                  autoComplete="email"
                   className="bg-white/10 border-white/20 text-white placeholder-gray-400"
                 />
               </div>
@@ -123,6 +126,7 @@ const AWSLogin: React.FC = () => {
                     placeholder="Enter your password"
                     required
                     minLength={6}
+                    autoComplete={isLogin ? 'current-password' : 'new-password'}
                     className="bg-white/10 border-white/20 text-white placeholder-gray-400 pr-10"
                   />
                   <button
@@ -164,7 +168,7 @@ const AWSLogin: React.FC = () => {
                 {isLogin ? "Don't have an account?" : 'Already have an account?'}
               </p>
               <button
-                onClick={() => setIsLogin(!isLogin)}
+                onClick={() => { setIsLogin(!isLogin); setError(null); }}
                 className="text-purple-400 hover:text-purple-300 font-medium mt-1"
               >
                 {isLogin ? 'Create Account' : 'Sign In'}

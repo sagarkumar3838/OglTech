@@ -46,22 +46,27 @@ class AWSApiService {
   private api: AxiosInstance;
   private baseURL: string;
   private token: string | null = null;
+  private _ready: boolean;
 
   constructor() {
-    // Use environment variable for API Gateway URL
-    this.baseURL = import.meta.env.VITE_AWS_API_URL || 'https://your-api-gateway-url.execute-api.us-east-1.amazonaws.com/dev';
-    
+    // Only use VITE_AWS_API_URL — leave empty if not configured yet
+    this.baseURL = import.meta.env.VITE_AWS_API_URL || '';
+    this._ready = !!this.baseURL; // false until AWS API Gateway is active
+
     this.api = axios.create({
-      baseURL: this.baseURL,
-      timeout: 30000, // 30 second timeout
+      baseURL: this.baseURL || 'http://localhost', // dummy base — never called when _ready=false
+      timeout: 30000,
       headers: {
         'Content-Type': 'application/json',
       },
     });
 
-    // Request interceptor to add auth token
+    // Request interceptor: block all calls if AWS is not configured
     this.api.interceptors.request.use(
       (config) => {
+        if (!this._ready) {
+          return Promise.reject(new Error('AWS API not configured yet. Coming soon!'));
+        }
         if (this.token) {
           config.headers.Authorization = `Bearer ${this.token}`;
         }
@@ -75,22 +80,25 @@ class AWSApiService {
       (response: AxiosResponse) => response,
       (error) => {
         if (error.response?.status === 401) {
-          // Token expired or invalid
           this.clearToken();
           window.location.href = '/login';
         }
-        
+
         if (error.response?.status === 429) {
-          // Rate limit exceeded
           throw new Error('Too many requests. Please try again later.');
         }
-        
+
         throw error;
       }
     );
 
     // Load token from localStorage
     this.loadToken();
+  }
+
+  /** Returns true only when VITE_AWS_API_URL is set and AWS Gateway is live */
+  isReady(): boolean {
+    return this._ready;
   }
 
   private loadToken(): void {
@@ -121,7 +129,7 @@ class AWSApiService {
 
       const { user, token } = response.data;
       this.saveToken(token);
-      
+
       return { user, token };
     } catch (error: any) {
       throw new Error(error.response?.data?.error || 'Registration failed');
@@ -137,7 +145,7 @@ class AWSApiService {
 
       const { user, token } = response.data;
       this.saveToken(token);
-      
+
       return { user, token };
     } catch (error: any) {
       throw new Error(error.response?.data?.error || 'Login failed');

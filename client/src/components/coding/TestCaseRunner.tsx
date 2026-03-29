@@ -8,10 +8,10 @@ import {
   CheckCircle, 
   XCircle, 
   Clock, 
-  Memory, 
   AlertCircle,
   Loader2 
 } from 'lucide-react';
+import { MdMemory } from 'react-icons/md';
 
 interface TestCase {
   input: string;
@@ -148,7 +148,7 @@ export const TestCaseRunner: React.FC<TestCaseRunnerProps> = ({
             </div>
             
             <div className="flex items-center gap-1 text-sm text-muted-foreground">
-              <Memory className="w-4 h-4" />
+              <MdMemory className="w-4 h-4" />
               {formatMemory(currentResult.totalMemoryUsed)}
             </div>
           </div>

@@ -1,5 +1,5 @@
 import { Navigate } from 'react-router-dom';
-import { useAWSAuth } from '../contexts/AWSAuthContext';
+import { useAuth } from '../contexts/AuthContext';
 import { ReactNode } from 'react';
 
 interface ProtectedRouteProps {
@@ -8,9 +8,13 @@ interface ProtectedRouteProps {
 }
 
 const ProtectedRoute = ({ children, adminOnly = false }: ProtectedRouteProps) => {
-  const { isAuthenticated } = useAWSAuth();
+  const { user, loading } = useAuth();
 
-  if (!isAuthenticated) {
+  if (loading) {
+    return null; // Don't redirect while session is loading
+  }
+
+  if (!user) {
     return <Navigate to="/login" />;
   }
 

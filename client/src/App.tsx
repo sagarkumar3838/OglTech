@@ -1,6 +1,6 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import { AWSAuthProvider } from './contexts/AWSAuthContext';
+import { AuthProvider } from './contexts/AuthContext';
 import { ThemeProvider } from './contexts/ThemeContext';
 import Layout from './components/Layout';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -23,85 +23,73 @@ import './index.css';
 function App() {
   return (
     <ThemeProvider>
-      <AWSAuthProvider>
+      <AuthProvider>
         <Router>
           <div className="App">
             <Routes>
               {/* Public routes */}
-              <Route path="/" element={<Home />} />
+              <Route path="/" element={
+                <Layout>
+                  <Home />
+                </Layout>
+              } />
               <Route path="/login" element={<AWSLogin />} />
-              
-              {/* Protected routes with layout */}
+
+              {/* Protected routes without duplicate generic layout */}
               <Route path="/dashboard" element={
                 <ProtectedRoute>
-                  <Layout>
-                    <Dashboard />
-                  </Layout>
+                  <Dashboard />
                 </ProtectedRoute>
               } />
-              
+
               <Route path="/practice" element={
                 <ProtectedRoute>
-                  <Layout>
-                    <Practice />
-                  </Layout>
+                  <Practice />
                 </ProtectedRoute>
               } />
-              
+
               <Route path="/evaluation/:skill/:level" element={
                 <ProtectedRoute>
-                  <Layout>
-                    <Evaluation />
-                  </Layout>
+                  <Evaluation />
                 </ProtectedRoute>
               } />
-              
+
               <Route path="/profile" element={
                 <ProtectedRoute>
-                  <Layout>
-                    <Profile />
-                  </Layout>
+                  <Profile />
                 </ProtectedRoute>
               } />
-              
+
               <Route path="/profile-complete" element={
                 <ProtectedRoute>
-                  <Layout>
-                    <ProfileComplete />
-                  </Layout>
+                  <ProfileComplete />
                 </ProtectedRoute>
               } />
-              
+
               <Route path="/ai-dashboard" element={
                 <ProtectedRoute>
-                  <Layout>
-                    <AIDashboard />
-                  </Layout>
+                  <AIDashboard />
                 </ProtectedRoute>
               } />
-              
+
               <Route path="/ai-assistant" element={
                 <ProtectedRoute>
-                  <Layout>
-                    <AIAssistant />
-                  </Layout>
+                  <AIAssistant />
                 </ProtectedRoute>
               } />
-              
+
               <Route path="/admin" element={
                 <ProtectedRoute>
-                  <Layout>
-                    <AdminDashboard />
-                  </Layout>
+                  <AdminDashboard />
                 </ProtectedRoute>
               } />
-              
+
               {/* Redirect unknown routes to dashboard for authenticated users, home for others */}
               <Route path="*" element={<Navigate to="/dashboard" replace />} />
             </Routes>
           </div>
         </Router>
-      </AWSAuthProvider>
+      </AuthProvider>
     </ThemeProvider>
   );
 }

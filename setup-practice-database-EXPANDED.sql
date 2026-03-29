@@ -18,6 +18,9 @@ CREATE TABLE IF NOT EXISTS questions (
   created_at TIMESTAMP DEFAULT NOW()
 );
 
+-- Ensure category column exists if table was created previously
+ALTER TABLE questions ADD COLUMN IF NOT EXISTS category TEXT;
+
 CREATE INDEX IF NOT EXISTS idx_questions_skill_level ON questions(skill, level);
 CREATE INDEX IF NOT EXISTS idx_questions_category ON questions(category);
 
@@ -33,6 +36,9 @@ CREATE TABLE IF NOT EXISTS job_roles (
   experience_level TEXT,
   created_at TIMESTAMP DEFAULT NOW()
 );
+
+-- Ensure experience_level column exists if table was created previously
+ALTER TABLE job_roles ADD COLUMN IF NOT EXISTS experience_level TEXT;
 
 -- 3. Create Practice Results Table
 CREATE TABLE IF NOT EXISTS practice_results (

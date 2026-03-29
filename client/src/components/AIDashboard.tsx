@@ -19,7 +19,7 @@ import {
   Sparkles
 } from 'lucide-react';
 import awsApiService from '../services/awsApiService';
-import { useAWSAuth } from '../contexts/AWSAuthContext';
+import { useAuth } from '../contexts/AuthContext';
 
 interface AIHealthStatus {
   status: string;
@@ -46,7 +46,7 @@ interface LearningRecommendation {
 }
 
 const AIDashboard: React.FC = () => {
-  const { user } = useAWSAuth();
+  const { user } = useAuth();
   const [activeTab, setActiveTab] = useState<'chat' | 'code' | 'recommendations'>('chat');
   const [aiHealth, setAiHealth] = useState<AIHealthStatus | null>(null);
   const [loading, setLoading] = useState(false);
@@ -76,6 +76,14 @@ const AIDashboard: React.FC = () => {
   }, []);
 
   const loadAIHealth = async () => {
+    if (!awsApiService.isReady()) {
+      setAiHealth({
+        status: 'coming_soon',
+        providers: { ollama: false, groq: false, huggingface: false },
+        timestamp: new Date().toISOString()
+      });
+      return;
+    }
     try {
       const health = await awsApiService.getAIHealthStatus();
       setAiHealth(health);
@@ -91,20 +99,20 @@ const AIDashboard: React.FC = () => {
 
   const handleChat = async () => {
     if (!chatMessage.trim()) return;
-
+    if (!awsApiService.isReady()) {
+      setError('AI Chat is coming soon! AWS API Gateway is being set up.');
+      return;
+    }
     setChatLoading(true);
     setError(null);
-
     const userMessage = chatMessage;
     setChatMessage('');
     setChatHistory(prev => [...prev, { role: 'user', message: userMessage }]);
-
     try {
       const response = await awsApiService.chatWithAI(userMessage, 'skill evaluation platform');
       setChatHistory(prev => [...prev, { role: 'ai', message: response }]);
     } catch (error: any) {
       setError(error.message);
-      // Remove the user message if AI response failed
       setChatHistory(prev => prev.slice(0, -1));
     } finally {
       setChatLoading(false);
@@ -113,10 +121,12 @@ const AIDashboard: React.FC = () => {
 
   const handleCodeEvaluation = async () => {
     if (!code.trim() || !problem.trim()) return;
-
+    if (!awsApiService.isReady()) {
+      setError('Code Review is coming soon! AWS API Gateway is being set up.');
+      return;
+    }
     setCodeLoading(true);
     setError(null);
-
     try {
       const evaluation = await awsApiService.evaluateCode(code, language, problem);
       setCodeEvaluation(evaluation);
@@ -128,9 +138,12 @@ const AIDashboard: React.FC = () => {
   };
 
   const handleGetRecommendations = async () => {
+    if (!awsApiService.isReady()) {
+      setError('AI Recommendations are coming soon! AWS API Gateway is being set up.');
+      return;
+    }
     setRecommendationsLoading(true);
     setError(null);
-
     try {
       const recs = await awsApiService.getLearningRecommendations(skillLevel, weakAreas);
       setRecommendations(recs);
@@ -146,8 +159,27 @@ const AIDashboard: React.FC = () => {
     return aiHealth.providers[provider] ? 'active' : 'inactive';
   };
 
+  // Show coming-soon banner when AWS is not yet active
+  const awsNotReady = !awsApiService.isReady();
+
   return (
     <div className="max-w-6xl mx-auto p-6 space-y-6">
+      {/* AWS Coming Soon Banner */}
+      {awsNotReady && (
+        <div className="bg-gradient-to-r from-purple-500/20 to-pink-500/20 border border-purple-500/40 rounded-xl p-4 flex items-start gap-3">
+          <div className="w-8 h-8 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+            <Zap className="w-4 h-4 text-white" />
+          </div>
+          <div>
+            <p className="font-semibold text-purple-200">AI Features — Coming Soon</p>
+            <p className="text-sm text-purple-300/80 mt-0.5">
+              AWS API Gateway is being activated. These AI-powered features will be live within 24 hours.
+              All other parts of the app work normally.
+            </p>
+          </div>
+        </div>
+      )}
+
       {/* Header */}
       <div className="text-center mb-8">
         <div className="flex items-center justify-center mb-4">
