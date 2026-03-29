@@ -14,6 +14,11 @@ import Evaluation from './pages/Evaluation';
 import Profile from './pages/Profile';
 import ProfileComplete from './pages/ProfileComplete';
 import AdminDashboard from './pages/AdminDashboard';
+import AdminLogin from './pages/AdminLogin';
+import AdminUploadDashboard from './components/admin/AdminUploadDashboard';
+import UserManagementDashboard from './components/admin/UserManagementDashboard';
+import AnalyticsDashboard from './components/admin/AnalyticsDashboard';
+import LeaderboardDashboard from './components/admin/LeaderboardDashboard';
 import AIDashboard from './components/AIDashboard';
 import AIAssistant from './pages/AIAssistant';
 
@@ -78,11 +83,19 @@ function App() {
                 </ProtectedRoute>
               } />
 
+              <Route path="/admin/login" element={<AdminLogin />} />
+
               <Route path="/admin" element={
                 <ProtectedRoute>
                   <AdminDashboard />
                 </ProtectedRoute>
-              } />
+              }>
+                <Route index element={<Navigate to="upload" replace />} />
+                <Route path="upload" element={<AdminUploadDashboard />} />
+                <Route path="management" element={<UserManagementDashboard />} />
+                <Route path="analytics" element={<AnalyticsDashboard />} />
+                <Route path="leaderboard" element={<LeaderboardDashboard />} />
+              </Route>
 
               {/* Redirect unknown routes to dashboard for authenticated users, home for others */}
               <Route path="*" element={<Navigate to="/dashboard" replace />} />
