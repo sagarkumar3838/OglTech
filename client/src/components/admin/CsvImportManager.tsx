@@ -1,12 +1,11 @@
-import React, { useState, useRef, useCallback } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useState, useRef } from 'react';
+import { motion } from 'framer-motion';
 import { Card, CardHeader, CardTitle, CardContent } from '../ui/card';
 import { Button } from '../ui/button';
 import { Badge } from '../ui/badge';
-import { Input } from '../ui/input';
 import { Textarea } from '../ui/textarea';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '../ui/dialog';
+import { SafeDialog } from '../ui/safe-dialog';
 import { Icon } from '../../utils/iconManager';
 import { TechIcon } from '../../utils/techIcons';
 import { csvImportService, CsvImportQuestion, CsvImportStats, BulkProcessResult } from '../../services/csvImportService';
@@ -515,79 +514,79 @@ export const CsvImportManager: React.FC = () => {
       </Tabs>
 
       {/* Question Detail Dialog */}
-      <Dialog open={!!selectedQuestion} onOpenChange={() => setSelectedQuestion(null)}>
-        <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>{selectedQuestion?.question_title}</DialogTitle>
-          </DialogHeader>
-          {selectedQuestion && (
-            <div className="space-y-4">
-              <div className="flex items-center gap-2">
-                <Badge className={getDifficultyColor(selectedQuestion.difficulty_level)}>
-                  {selectedQuestion.difficulty_level.toUpperCase()}
-                </Badge>
-                <Badge variant="outline" className="flex items-center gap-1">
-                  <TechIcon name={selectedQuestion.programming_language} size={12} />
-                  {selectedQuestion.programming_language}
-                </Badge>
-                <Badge variant="outline">
-                  Quality: {selectedQuestion.quality_score}/5
-                </Badge>
-              </div>
-
-              <div>
-                <h3 className="font-semibold mb-2">Problem Statement</h3>
-                <p className="text-gray-700 dark:text-gray-300 whitespace-pre-wrap">
-                  {selectedQuestion.problem_statement}
-                </p>
-              </div>
-
-              {selectedQuestion.starter_code && (
-                <div>
-                  <h3 className="font-semibold mb-2">Starter Code</h3>
-                  <pre className="bg-gray-100 dark:bg-gray-800 p-3 rounded text-sm overflow-x-auto">
-                    {selectedQuestion.starter_code}
-                  </pre>
-                </div>
-              )}
-
-              {selectedQuestion.correct_solution && (
-                <div>
-                  <h3 className="font-semibold mb-2">Correct Solution</h3>
-                  <pre className="bg-gray-100 dark:bg-gray-800 p-3 rounded text-sm overflow-x-auto">
-                    {selectedQuestion.correct_solution}
-                  </pre>
-                </div>
-              )}
-
-              <div className="flex justify-end gap-2">
-                <Button
-                  variant="outline"
-                  className="text-green-600 hover:text-green-700"
-                  onClick={() => {
-                    handleSingleReview(selectedQuestion.id, 'approved');
-                    setSelectedQuestion(null);
-                  }}
-                >
-                  <Icon name="success" className="w-4 h-4 mr-1" />
-                  Approve
-                </Button>
-                <Button
-                  variant="outline"
-                  className="text-red-600 hover:text-red-700"
-                  onClick={() => {
-                    handleSingleReview(selectedQuestion.id, 'rejected');
-                    setSelectedQuestion(null);
-                  }}
-                >
-                  <Icon name="error" className="w-4 h-4 mr-1" />
-                  Reject
-                </Button>
-              </div>
+      <SafeDialog
+        open={!!selectedQuestion}
+        onOpenChange={() => setSelectedQuestion(null)}
+        title={selectedQuestion?.question_title}
+        className="max-w-4xl max-h-[80vh] overflow-y-auto"
+      >
+        {selectedQuestion && (
+          <div className="space-y-4">
+            <div className="flex items-center gap-2">
+              <Badge className={getDifficultyColor(selectedQuestion.difficulty_level)}>
+                {selectedQuestion.difficulty_level.toUpperCase()}
+              </Badge>
+              <Badge variant="outline" className="flex items-center gap-1">
+                <TechIcon name={selectedQuestion.programming_language} size={12} />
+                {selectedQuestion.programming_language}
+              </Badge>
+              <Badge variant="outline">
+                Quality: {selectedQuestion.quality_score}/5
+              </Badge>
             </div>
-          )}
-        </DialogContent>
-      </Dialog>
+
+            <div>
+              <h3 className="font-semibold mb-2">Problem Statement</h3>
+              <p className="text-gray-700 dark:text-gray-300 whitespace-pre-wrap">
+                {selectedQuestion.problem_statement}
+              </p>
+            </div>
+
+            {selectedQuestion.starter_code && (
+              <div>
+                <h3 className="font-semibold mb-2">Starter Code</h3>
+                <pre className="bg-gray-100 dark:bg-gray-800 p-3 rounded text-sm overflow-x-auto">
+                  {selectedQuestion.starter_code}
+                </pre>
+              </div>
+            )}
+
+            {selectedQuestion.correct_solution && (
+              <div>
+                <h3 className="font-semibold mb-2">Correct Solution</h3>
+                <pre className="bg-gray-100 dark:bg-gray-800 p-3 rounded text-sm overflow-x-auto">
+                  {selectedQuestion.correct_solution}
+                </pre>
+              </div>
+            )}
+
+            <div className="flex justify-end gap-2">
+              <Button
+                variant="outline"
+                className="text-green-600 hover:text-green-700"
+                onClick={() => {
+                  handleSingleReview(selectedQuestion.id, 'approved');
+                  setSelectedQuestion(null);
+                }}
+              >
+                <Icon name="success" className="w-4 h-4 mr-1" />
+                Approve
+              </Button>
+              <Button
+                variant="outline"
+                className="text-red-600 hover:text-red-700"
+                onClick={() => {
+                  handleSingleReview(selectedQuestion.id, 'rejected');
+                  setSelectedQuestion(null);
+                }}
+              >
+                <Icon name="error" className="w-4 h-4 mr-1" />
+                Reject
+              </Button>
+            </div>
+          </div>
+        )}
+      </SafeDialog>
     </div>
   );
 };

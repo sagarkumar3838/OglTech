@@ -30,7 +30,7 @@ import {
   Award,
   BarChart3
 } from 'lucide-react';
-import { CRIService, CRICalculation, CRIDimension } from '../services/criService';
+import { CRIService, CRICalculation } from '../services/criService';
 import { cn } from '../lib/utils';
 
 // ============================================================================

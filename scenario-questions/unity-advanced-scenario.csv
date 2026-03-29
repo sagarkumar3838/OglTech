@@ -1,0 +1,2 @@
+title,scenario_text,difficulty,skill_name,ai_grading_rubric
+Object Pooling for Projectiles,A first-person shooter in Unity freezes for 100ms every time the player fires a machine gun because of 'Instantiate()' and garbage collection from 'Destroy()'. Propose an architectural solution for 'Projectiles'.,"advanced","unity","{""requires_mentioning"": [""Object Pooling"", ""Recycling objects"", ""SetActive(false)"",""GC.Collect minimize""], ""bonus_points"": ""Generic Pool classes"", ""deduct_points_if"": [""Suggesting increasing machine CPU power""]}"

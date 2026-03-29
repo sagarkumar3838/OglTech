@@ -1,0 +1,2 @@
+title,scenario_text,difficulty,skill_name,ai_grading_rubric
+Multi-Zonal Scheduling Bias,Your Kubernetes cluster spans 3 AWS zones. 90% of your pods are scheduled in Us-East-1a, causing high latency for users in 1c and creating a single point of failure. How would you force Kubernetes to distribute pods evenly?,"advanced","kubernetes","{""requires_mentioning"": [""topologySpreadConstraints"", ""Anti-affinity"", ""Zone labels""], ""bonus_points"": ""PodTopologySpread"", ""deduct_points_if"": [""Suggesting creating 3 separate clusters""]}"

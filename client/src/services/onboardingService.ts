@@ -99,7 +99,7 @@ export const getOnboardingStatus = async (userId: string): Promise<UserOnboardin
       .from('user_onboarding_status')
       .select('*')
       .eq('user_id', userId)
-      .single();
+      .maybeSingle();
 
     if (error) {
       // If not found, create it
@@ -190,7 +190,7 @@ export const getUserProfile = async (userId: string): Promise<any> => {
       .from('user_profiles')
       .select('*')
       .eq('user_id', userId)
-      .single();
+      .maybeSingle();
 
     if (error && error.code !== 'PGRST116') throw error;
     return data;
@@ -210,7 +210,7 @@ export const getDashboardStats = async (userId: string): Promise<DashboardStats 
       .from('user_dashboard_stats')
       .select('*')
       .eq('user_id', userId)
-      .single();
+      .maybeSingle();
 
     if (error) throw error;
     return data;
@@ -261,7 +261,7 @@ export const getSkillPerformance = async (
       .eq('user_id', userId)
       .eq('career_id', careerId)
       .eq('skill_name', skillName)
-      .single();
+      .maybeSingle();
 
     if (error && error.code !== 'PGRST116') throw error;
     return data;

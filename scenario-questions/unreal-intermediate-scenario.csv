@@ -1,0 +1,2 @@
+title,scenario_text,difficulty,skill_name,ai_grading_rubric
+C++ vs Blueprint Performance,Your Unreal game has an expensive pathfinding calculation running in a Blueprint 'Tick' event. The game is lagging. Explain the performance benefit of moving this specific logic into C++ and how to expose it back to Blueprints.,"intermediate","unreal","{""requires_mentioning"": [""BlueprintCallable"", ""Performance overhead of Blueprints"", ""Tick frequency""], ""bonus_points"": ""BlueprintPure"", ""deduct_points_if"": [""Suggesting deleting the script without replacement""]}"

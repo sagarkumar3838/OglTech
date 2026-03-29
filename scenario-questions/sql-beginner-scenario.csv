@@ -1,0 +1,2 @@
+title,scenario_text,difficulty,skill_name,ai_grading_rubric
+Duplicate Customer Records,A small retail business has accidentally imported their customer list twice, resulting in duplicate emails in the database. You need to identify all unique emails and count how many times each one appears to clean the data.,"beginner","sql","{""requires_mentioning"": [""SELECT"", ""GROUP BY"", ""COUNT""], ""bonus_points"": ""HAVING count > 1"", ""deduct_points_if"": [""Using DELETE without identification""]}"

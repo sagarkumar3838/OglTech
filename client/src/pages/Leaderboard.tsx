@@ -110,14 +110,16 @@ const Leaderboard = () => {
 
       scorecardsData?.forEach(scorecard => {
         const userId = scorecard.user_id;
-        const profile = scorecard.user_profiles;
+        const profile = Array.isArray(scorecard.user_profiles) 
+          ? scorecard.user_profiles[0] 
+          : scorecard.user_profiles;
         
         if (!userStats.has(userId)) {
           userStats.set(userId, {
             user_id: userId,
-            username: profile.username || profile.email.split('@')[0],
-            email: profile.email,
-            avatar_url: profile.avatar_url,
+            username: profile?.username || profile?.email?.split('@')[0] || 'Unknown User',
+            email: profile?.email || 'unknown@example.com',
+            avatar_url: profile?.avatar_url,
             scores: [],
             skills: new Set(),
             last_active: scorecard.created_at

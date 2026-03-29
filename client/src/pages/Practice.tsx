@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { AIEvaluationAPI } from '../api/aiEvaluationApi';
 import { AdminLayout } from '../components/AdminLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -109,121 +110,51 @@ export default function Practice() {
                       level === 'intermediate' ? 'intermediate' : 
                       level === 'advanced' ? 'advanced' : level;
       
-      console.log('🔍 Loading questions with:', { skill, level, dbLevel });
-      
-      // Try practice_questions table first
-      let { data, error } = await supabase
-        .from('practice_questions')
-        .select('*')
-        .ilike('skill', skill) // Case-insensitive match
-        .eq('level', dbLevel)
-        .limit(10);
+      console.log('🔍 Loading questions with Hybrid Approach:', { skill, level, dbLevel });
       
       let transformedData: any[] = [];
-      
-      // If practice_questions has data, transform it
-      if (data && data.length > 0) {
-        console.log('✅ Found questions in practice_questions table');
-        // Transform: question_text → question, separate options → options array
-        transformedData = data.map(q => {
-          const options = q.options || [q.option_a, q.option_b, q.option_c, q.option_d].filter(Boolean);
-          
-          // Find which option matches the correct_answer text
-          let correctIndex = -1;
-          const correctAnswerText = String(q.correct_answer || '').trim();
-          
-          // Try to match by text content
-          correctIndex = options.findIndex((opt: string) => 
-            String(opt || '').trim() === correctAnswerText
-          );
-          
-          // If not found, try letter format (a, b, c, d)
-          if (correctIndex === -1 && correctAnswerText.length === 1) {
-            const letterToIndex: Record<string, number> = { 'a': 0, 'b': 1, 'c': 2, 'd': 3 };
-            correctIndex = letterToIndex[correctAnswerText.toLowerCase()] ?? -1;
-          }
-          
-          // If still not found, try as number
-          if (correctIndex === -1) {
-            const parsed = parseInt(correctAnswerText);
-            if (!isNaN(parsed) && parsed >= 0 && parsed < options.length) {
-              correctIndex = parsed;
-            }
-          }
-          
-          const transformed = {
+
+      // HYBRID STEP 1: Try AI Generation first
+      try {
+        console.log('🤖 Attempting AI question generation...');
+        const aiResult = await AIEvaluationAPI.generateQuestions(skill, dbLevel, 5);
+        
+        if (aiResult.success && aiResult.data && aiResult.data.length > 0) {
+          console.log('✨ Successfully generated AI questions');
+          transformedData = aiResult.data.map(q => ({
             ...q,
-            question: q.question_text || q.question,
-            options,
-            correct_answer_normalized: correctIndex
-          };
-          
-          console.log('📝 Question transformed:', {
-            id: transformed.id,
-            question: transformed.question?.substring(0, 50),
-            correct_answer_original: q.correct_answer,
-            correct_answer_normalized: correctIndex,
-            options: options.map((o: string) => o?.substring(0, 30))
-          });
-          
-          return transformed;
-        });
-      } else {
-        // Try questions table as fallback
-        console.log('⚠️ No data in practice_questions, trying questions table...');
-        const questionsResult = await supabase
-          .from('questions')
+            id: `ai_${Math.random().toString(36).substr(2, 9)}`, // Temporary ID for AI questions
+            question: q.question_text,
+            options: [q.option_a, q.option_b, q.option_c, q.option_d],
+            correct_answer_normalized: ['A', 'B', 'C', 'D'].indexOf(q.correct_answer)
+          }));
+        } else {
+          console.warn('⚠️ AI generation failed or returned no data, falling back to DB...');
+        }
+      } catch (aiErr) {
+        console.error('❌ AI service error:', aiErr);
+      }
+
+      // HYBRID STEP 2: Fallback to Supabase DB if AI failed or returned nothing
+      if (transformedData.length === 0) {
+        console.log('💾 Fetching questions from Database (ai_eval_mcq_questions)...');
+        const { data, error } = await supabase
+          .from('ai_eval_mcq_questions')
           .select('*')
-          .ilike('skill', skill)
-          .eq('level', dbLevel)
+          .ilike('category', skill)
+          .eq('difficulty', dbLevel)
           .limit(10);
         
-        if (questionsResult.data && questionsResult.data.length > 0) {
-          console.log('✅ Found questions in questions table');
-          transformedData = questionsResult.data.map(q => {
-            const options = Array.isArray(q.options) ? q.options : 
-                           (q.option_a ? [q.option_a, q.option_b, q.option_c, q.option_d].filter(Boolean) : []);
-            
-            // Find which option matches the correct_answer text
-            let correctIndex = -1;
-            const correctAnswerText = String(q.correct_answer || '').trim();
-            
-            // Try to match by text content
-            correctIndex = options.findIndex((opt: string) => 
-              String(opt || '').trim() === correctAnswerText
-            );
-            
-            // If not found, try letter format
-            if (correctIndex === -1 && correctAnswerText.length === 1) {
-              const letterToIndex: Record<string, number> = { 'a': 0, 'b': 1, 'c': 2, 'd': 3 };
-              correctIndex = letterToIndex[correctAnswerText.toLowerCase()] ?? -1;
-            }
-            
-            // If still not found, try as number
-            if (correctIndex === -1) {
-              const parsed = parseInt(correctAnswerText);
-              if (!isNaN(parsed) && parsed >= 0 && parsed < options.length) {
-                correctIndex = parsed;
-              }
-            }
-            
-            const transformed = {
-              ...q,
-              question: q.question || q.question_text,
-              options,
-              correct_answer_normalized: correctIndex
-            };
-            
-            console.log('📝 Question transformed:', {
-              id: transformed.id,
-              correct_answer_original: q.correct_answer,
-              correct_answer_normalized: correctIndex
-            });
-            
-            return transformed;
-          });
+        if (data && data.length > 0) {
+          console.log('✅ Found questions in database');
+          transformedData = data.map(q => ({
+            ...q,
+            question: q.question_text,
+            options: [q.option_a, q.option_b, q.option_c, q.option_d],
+            correct_answer_normalized: ['A', 'B', 'C', 'D'].indexOf(q.correct_answer)
+          }));
         } else {
-          console.warn('⚠️ No questions found in either table for:', { skill, dbLevel });
+          console.warn('❌ No questions found in database either.');
         }
       }
       
@@ -283,29 +214,22 @@ export default function Practice() {
     
     setRecommendedRoles(roles || []);
     
-    // Save result to practice_results table
+    // Save result to ai_eval_results table
     if (user) {
-      await supabase.from('practice_results').insert({
+      await supabase.from('ai_eval_results').insert({
         user_id: user.id,
-        skill,
-        level: dbLevel,  // Use database level format
-        score: correctCount,
-        total_questions: questions.length,
-        percentage,
-        time_taken_seconds: timeTaken,
-        recommended_roles: roles
-      });
-      
-      // Also save to user_progress for tracking
-      await supabase.from('user_progress').upsert({
-        user_id: user.id,
-        skill,
-        level: dbLevel,  // Use database level format
-        score: correctCount,
-        total_questions: questions.length,
-        completed_at: new Date().toISOString()
-      }, {
-        onConflict: 'user_id,skill,level'
+        assessment_type: 'mcq',
+        total_score: correctCount,
+        mcq_score: percentage,
+        time_taken_minutes: timeTaken / 60,
+        completion_status: 'completed',
+        detailed_results: {
+          skill,
+          level: dbLevel,
+          score: correctCount,
+          total_questions: questions.length,
+          percentage
+        }
       });
     }
   };

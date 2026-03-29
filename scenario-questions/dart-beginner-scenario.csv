@@ -1,0 +1,2 @@
+title,scenario_text,difficulty,skill_name,ai_grading_rubric
+Variable Declaration,In Dart, you have 'var', 'final', and 'const'. Explain the difference between 'final' and 'const' when creating a list of fixed categories for an app.,"beginner","dart","{""requires_mentioning"": [""Runtime vs Compile-time"", ""Immutable"", ""Initialization""], ""bonus_points"": ""Immutability of the list itself"", ""deduct_points_if"": [""Using var for constant values""]}"

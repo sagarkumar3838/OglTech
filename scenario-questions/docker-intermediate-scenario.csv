@@ -1,0 +1,2 @@
+title,scenario_text,difficulty,skill_name,ai_grading_rubric
+Docker Registry Outage,Your CI/CD pipeline is failing because it cannot pull the 'base-java-17' image from your private Docker Hub registry due to an outage. You have the image on one local production node. How do you move that image to another node without a registry.,"intermediate","docker","{""requires_mentioning"": [""docker save"", ""docker load"", ""docker push/pull backup""], ""bonus_points"": ""SCP image.tar"", ""deduct_points_if"": [""Suggesting waiting for registry to come back""]}"

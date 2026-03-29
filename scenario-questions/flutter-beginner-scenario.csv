@@ -1,0 +1,2 @@
+title,scenario_text,difficulty,skill_name,ai_grading_rubric
+Stateless vs Stateful,You want to display a static 'About Us' page in Flutter. Which widget type should you choose and why? Contrast this with a 'Counter' button that updates the screen.,"beginner","flutter","{""requires_mentioning"": [""StatelessWidget"", ""StatefulWidget"", ""setState()""], ""bonus_points"": ""Widget lifecycle"", ""deduct_points_if"": [""Using StatefulWidget for static text (inefficient)""]}"

@@ -1,0 +1,2650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SkillEvaluate — All Kiro Prompts</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0f172a; --surface: #1e293b; --card: #1e293b;
+    --border: #334155; --border-light: #475569;
+    --text: #f1f5f9; --text-2: #94a3b8; --text-3: #64748b;
+    --blue: #3b82f6; --blue-dim: #1d4ed8; --blue-bg: #1e3a5f;
+    --green: #22c55e; --green-bg: #14532d;
+    --amber: #f59e0b; --amber-bg: #78350f;
+    --purple: #a78bfa; --purple-bg: #3b0764;
+    --coral: #fb7185; --coral-bg: #4c0519;
+    --teal: #2dd4bf; --teal-bg: #134e4a;
+    --font-mono: 'Fira Code', 'Cascadia Code', 'JetBrains Mono', monospace;
+    --font: 'Inter', system-ui, sans-serif;
+    --radius: 10px;
+  }
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    padding: 0;
+  }
+
+  /* ── SIDEBAR ── */
+  .layout { display: flex; min-height: 100vh; }
+  .sidebar {
+    width: 280px; min-width: 280px;
+    background: #0a1628;
+    border-right: 1px solid var(--border);
+    padding: 24px 0;
+    position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  }
+  .sidebar-logo {
+    padding: 0 20px 20px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+  .sidebar-logo h2 { font-size: 15px; font-weight: 600; color: var(--text); }
+  .sidebar-logo p { font-size: 11px; color: var(--text-3); margin-top: 2px; }
+  .phase-group { margin-bottom: 4px; }
+  .phase-label {
+    font-size: 10px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.1em; color: var(--text-3);
+    padding: 8px 20px 4px;
+  }
+  .sidebar a {
+    display: block; padding: 6px 20px;
+    font-size: 12px; color: var(--text-2);
+    text-decoration: none; border-left: 2px solid transparent;
+    transition: all 0.15s;
+  }
+  .sidebar a:hover { color: var(--text); background: #1e293b; border-left-color: var(--blue); }
+
+  /* ── MAIN ── */
+  .main { flex: 1; padding: 48px 56px; max-width: 900px; }
+
+  .page-header { margin-bottom: 48px; }
+  .page-header h1 { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+  .page-header p { font-size: 15px; color: var(--text-2); max-width: 600px; }
+
+  .badge-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+  .badge {
+    font-size: 11px; font-weight: 500; padding: 3px 10px;
+    border-radius: 999px; border: 1px solid;
+  }
+  .badge-blue  { background: var(--blue-bg);   color: #93c5fd; border-color: var(--blue-dim); }
+  .badge-green { background: var(--green-bg);  color: #86efac; border-color: #166534; }
+  .badge-amber { background: var(--amber-bg);  color: #fcd34d; border-color: #92400e; }
+  .badge-purple{ background: var(--purple-bg); color: #c4b5fd; border-color: #5b21b6; }
+
+  /* ── PHASE HEADER ── */
+  .phase-header {
+    display: flex; align-items: center; gap: 14px;
+    margin: 56px 0 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .phase-num {
+    width: 40px; height: 40px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 700; flex-shrink: 0;
+  }
+  .ph-0 { background: var(--purple-bg); color: var(--purple); }
+  .ph-1 { background: var(--blue-bg);   color: var(--blue); }
+  .ph-2 { background: var(--teal-bg);   color: var(--teal); }
+  .ph-3 { background: var(--amber-bg);  color: var(--amber); }
+  .ph-4 { background: var(--green-bg);  color: var(--green); }
+  .ph-5 { background: var(--coral-bg);  color: var(--coral); }
+  .ph-6 { background: #1c1917;          color: #d6d3d1; }
+  .phase-header h2 { font-size: 20px; font-weight: 600; margin-bottom: 2px; }
+  .phase-header p  { font-size: 13px; color: var(--text-2); }
+
+  /* ── PROMPT CARD ── */
+  .prompt-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    margin-bottom: 28px;
+    overflow: hidden;
+  }
+  .prompt-card-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 20px;
+    background: #16213a;
+    border-bottom: 1px solid var(--border);
+    gap: 12px;
+  }
+  .prompt-id {
+    font-size: 11px; font-weight: 600; font-family: var(--font-mono);
+    color: var(--blue); background: var(--blue-bg);
+    padding: 2px 8px; border-radius: 4px; flex-shrink: 0;
+  }
+  .prompt-title { font-size: 14px; font-weight: 600; color: var(--text); }
+  .prompt-meta  { font-size: 11px; color: var(--text-3); margin-top: 2px; }
+  .token-badge  {
+    font-size: 11px; padding: 2px 8px; border-radius: 999px;
+    background: #1c2a1c; color: #86efac; border: 1px solid #166534;
+    white-space: nowrap; flex-shrink: 0;
+  }
+  .token-badge.med  { background: #2d2208; color: #fcd34d; border-color: #92400e; }
+  .token-badge.high { background: #2d1515; color: #fca5a5; border-color: #7f1d1d; }
+
+  .prompt-body { padding: 20px; }
+  .prompt-body pre {
+    background: #0a1120;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    line-height: 1.8;
+    color: #e2e8f0;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .prompt-note {
+    margin-top: 12px;
+    padding: 10px 14px;
+    background: #1a2535;
+    border-left: 3px solid var(--blue);
+    border-radius: 0 6px 6px 0;
+    font-size: 12px; color: var(--text-2);
+  }
+  .prompt-warn {
+    margin-top: 12px;
+    padding: 10px 14px;
+    background: #2d1f00;
+    border-left: 3px solid var(--amber);
+    border-radius: 0 6px 6px 0;
+    font-size: 12px; color: #fcd34d;
+  }
+
+  /* copy button */
+  .copy-btn {
+    font-size: 11px; padding: 4px 12px;
+    background: var(--blue-bg); color: #93c5fd;
+    border: 1px solid var(--blue-dim); border-radius: 6px;
+    cursor: pointer; font-family: var(--font);
+    transition: background 0.15s;
+  }
+  .copy-btn:hover { background: var(--blue-dim); }
+
+  /* summary table */
+  .summary-table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 24px 0; }
+  .summary-table th {
+    text-align: left; padding: 10px 14px;
+    border-bottom: 2px solid var(--border);
+    color: var(--text-3); font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .summary-table td { padding: 10px 14px; border-bottom: 1px solid var(--border); }
+  .summary-table tr:last-child td { border-bottom: none; }
+  .summary-table tr:hover td { background: #16213a; }
+
+  code { font-family: var(--font-mono); font-size: 12px; background: #0a1120; padding: 1px 5px; border-radius: 3px; color: #93c5fd; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 48px 0; }
+
+  @media print {
+    .sidebar { display: none; }
+    .main { padding: 24px; max-width: 100%; }
+    .prompt-card { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <h2>SkillEvaluate CRI</h2>
+    <p>Kiro Prompt Playbook · 20 prompts</p>
+  </div>
+  <div class="phase-group">
+    <div class="phase-label">Phase 0 — Foundation</div>
+    <a href="#p0-1">0.1 Monorepo + Scaffold</a>
+    <a href="#p0-2">0.2 Supabase Schema</a>
+    <a href="#p0-3">0.3 Redis + BullMQ + Kafka</a>
+    <a href="#p0-4">0.4 AI Service (Gemini + Groq)</a>
+  </div>
+  <div class="phase-group">
+    <div class="phase-label">Phase 1 — Data & Questions</div>
+    <a href="#p1-1">1.1 Career & Skill Seed Data</a>
+    <a href="#p1-2">1.2 MCQ Question Bank</a>
+    <a href="#p1-3">1.3 Coding + Scenario Questions</a>
+    <a href="#p1-4">1.4 RAG + pgvector Setup</a>
+  </div>
+  <div class="phase-group">
+    <div class="phase-label">Phase 2 — Auth & Public UI</div>
+    <a href="#p2-1">2.1 Landing Page</a>
+    <a href="#p2-2">2.2 Login / Signup / Admin Login</a>
+  </div>
+  <div class="phase-group">
+    <div class="phase-label">Phase 3 — Assessment Flow</div>
+    <a href="#p3-1">3.1 Career + Skill Select</a>
+    <a href="#p3-2">3.2 MCQ Page</a>
+    <a href="#p3-3">3.3 Coding IDE Page</a>
+    <a href="#p3-4">3.4 Scenario Page + AI Modal</a>
+  </div>
+  <div class="phase-group">
+    <div class="phase-label">Phase 4 — Dashboard</div>
+    <a href="#p4-1">4.1 Dashboard Shell + Nav</a>
+    <a href="#p4-2">4.2 User Home Page</a>
+    <a href="#p4-3">4.3 CRI Detail Page</a>
+    <a href="#p4-4">4.4 Analytics Page</a>
+    <a href="#p4-5">4.5 Leaderboard + Top Performance</a>
+  </div>
+  <div class="phase-group">
+    <div class="phase-label">Phase 5 — Admin</div>
+    <a href="#p5-1">5.1 Admin Dashboard</a>
+  </div>
+  <div class="phase-group">
+    <div class="phase-label">Phase 6 — Polish</div>
+    <a href="#p6-1">6.1 Dark/Light Mode</a>
+    <a href="#p6-2">6.2 Mobile Responsive</a>
+    <a href="#p6-3">6.3 Animations + Performance</a>
+  </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+<div class="page-header">
+  <h1>Kiro Prompt Playbook</h1>
+  <p>Complete step-by-step prompts for building the SkillEvaluate CRI Platform. Run one prompt at a time. Commit to GitHub after each phase completes.</p>
+  <div class="badge-row">
+    <span class="badge badge-green">$0/month</span>
+    <span class="badge badge-blue">20 prompts</span>
+    <span class="badge badge-purple">6 phases</span>
+    <span class="badge badge-amber">500 concurrent users</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- PHASE 0 -->
+<!-- ═══════════════════════════════════════════════ -->
+<div class="phase-header" id="phase0">
+  <div class="phase-num ph-0">0</div>
+  <div>
+    <h2>Foundation — Scaffold, DB, Infra</h2>
+    <p>Run all 4 prompts before touching any UI. This is your entire backend skeleton.</p>
+  </div>
+</div>
+
+<!-- P0.1 -->
+<div class="prompt-card" id="p0-1">
+  <div class="prompt-card-header">
+    <div>
+      <div class="prompt-id">PROMPT 0.1</div>
+      <div class="prompt-title">Monorepo Scaffold + Design System</div>
+      <div class="prompt-meta">Run first. Everything else depends on this.</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <span class="token-badge">Low tokens</span>
+      <button class="copy-btn" onclick="copyPrompt('t01')">Copy</button>
+    </div>
+  </div>
+  <div class="prompt-body">
+    <pre id="t01">You are a senior full-stack engineer. Scaffold the SkillEvaluate CRI Platform monorepo from scratch.
+
+MONOREPO STRUCTURE:
+/
+├── client/          ← React 18 + Vite + TypeScript
+├── server/          ← Node.js 18 + Express + TypeScript
+├── .github/workflows/
+└── package.json     ← root workspace
+
+CLIENT TECH STACK (client/):
+- React 18 + TypeScript + Vite
+- Tailwind CSS v3 + DaisyUI + shadcn/ui + Radix UI
+- Framer Motion + GSAP (animations)
+- Monaco Editor (@monaco-editor/react)
+- Recharts + ReactFlow (charts/diagrams)
+- React Hook Form + Zod (forms + validation)
+- @supabase/ssr (auth + DB client)
+- React Router v6 (nested routes)
+- Vitest + Testing Library (tests)
+- Deploy target: Vercel
+
+SERVER TECH STACK (server/):
+- Node.js 18 + Express.js + TypeScript
+- BullMQ + ioredis (job queues — backed by Upstash Redis)
+- kafkajs (Upstash Kafka event streaming)
+- express-rate-limit + rate-limit-redis (rate limiting)
+- node-cron (scheduled jobs)
+- Winston (logging) + @sentry/node (error tracking)
+- nodemailer via Resend SMTP (email)
+- @google/generative-ai (Gemini Flash — primary AI)
+- groq-sdk (Groq Llama 3 — fallback AI)
+- @supabase/supabase-js (server Supabase client)
+- Deploy target: Render.com
+
+TAILWIND DESIGN TOKENS (add to tailwind.config.ts):
+Colors:
+  primary: #2563eb
+  primary-dark: #1d4ed8
+  secondary: #64748b
+  success: #10b981
+  warning: #f59e0b
+  error: #ef4444
+  dark-bg: #0f172a
+  dark-surface: #1e293b
+  dark-card: #334155
+  light-bg: #f8fafc
+  light-surface: #ffffff
+  light-card: #f1f5f9
+
+Typography: font-family: 'Plus Jakarta Sans' (headings), 'DM Sans' (body)
+  Load both from Google Fonts in index.html
+  Page title: 32px bold
+  Section header: 24px semibold
+  Body: 14px regular
+  Label/caption: 12px
+
+Spacing: 8px grid (8, 16, 24, 32, 40, 48, 64px)
+Border radius: cards=12px, buttons=8px, inputs=8px, badges=999px
+
+ROUTE STRUCTURE (React Router v6 nested):
+/ → LandingPage
+/login → LoginPage
+/signup → SignupPage
+/admin/login → AdminLoginPage
+/admin/dashboard → AdminDashboardPage (protected, role=admin)
+/assessment → AssessmentLayout (protected)
+  /assessment/career → CareerSelectPage
+  /assessment/skills → SkillSelectPage
+  /assessment/mcq → MCQPage
+  /assessment/coding → CodingIDEPage
+  /assessment/scenario → ScenarioPage
+  /assessment/result → ResultPage
+/dashboard → DashboardLayout (protected)
+  /dashboard/home → UserHomePage
+  /dashboard/analytics → AnalyticsPage
+  /dashboard/cri → CRIDetailPage
+  /dashboard/leaderboard → LeaderboardPage
+  /dashboard/performance → TopPerformancePage
+
+ENV FILES — create .env.example for both client/ and server/:
+CLIENT:
+  VITE_SUPABASE_URL=
+  VITE_SUPABASE_ANON_KEY=
+  VITE_API_BASE_URL=
+
+SERVER:
+  PORT=4000
+  NODE_ENV=development
+  SUPABASE_URL=
+  SUPABASE_SERVICE_ROLE_KEY=
+  UPSTASH_REDIS_URL=
+  UPSTASH_REDIS_TOKEN=
+  UPSTASH_KAFKA_BROKER=
+  UPSTASH_KAFKA_USERNAME=
+  UPSTASH_KAFKA_PASSWORD=
+  GEMINI_API_KEY=
+  GROQ_API_KEY=
+  RESEND_API_KEY=
+  SENTRY_DSN=
+  JWT_SECRET=
+
+TASKS:
+1. Initialize both client/ and server/ with correct package.json dependencies
+2. Configure Tailwind + shadcn/ui in client/
+3. Set up React Router with placeholder page components (just return div with page name)
+4. Set up Express server with: helmet, cors, morgan, compression middleware
+5. Add GET /api/health endpoint returning { status: "ok", ts: Date.now(), env: process.env.NODE_ENV }
+6. Set up Sentry in both client (Sentry.init) and server (@sentry/node)
+7. Create GitHub Actions workflow: on push → lint + build both client and server
+8. Add root README with setup instructions and keep-alive note:
+   "Set up a free cron at cron-job.org to ping GET /api/health every 10 minutes (prevents Render sleep)"
+
+DO NOT build any UI pages yet. Only scaffold structure.</pre>
+  </div>
+  <div class="prompt-note">After this runs: verify both <code>npm run dev</code> (client) and <code>npm run dev</code> (server) start without errors. Check /api/health returns 200.</div>
+</div>
+
+<!-- P0.2 -->
+<div class="prompt-card" id="p0-2">
+  <div class="prompt-card-header">
+    <div>
+      <div class="prompt-id">PROMPT 0.2</div>
+      <div class="prompt-title">Supabase Schema — All Tables + RLS</div>
+      <div class="prompt-meta">Primary database. Single source of truth. No MongoDB. No Firestore.</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <span class="token-badge">Low tokens</span>
+      <button class="copy-btn" onclick="copyPrompt('t02')">Copy</button>
+    </div>
+  </div>
+  <div class="prompt-body">
+    <pre id="t02">Using the existing monorepo, create the complete Supabase PostgreSQL schema for the CRI platform.
+Supabase is the ONLY database. Do not use MongoDB or Firestore.
+
+Create a migration file at server/supabase/migrations/001_initial_schema.sql with ALL tables below.
+
+TABLES:
+
+-- 1. profiles (extends Supabase auth.users)
+CREATE TABLE profiles (
+  id UUID REFERENCES auth.users(id) ON DELETE CASCADE PRIMARY KEY,
+  name TEXT NOT NULL,
+  email TEXT NOT NULL UNIQUE,
+  role TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('user', 'admin')),
+  avatar_url TEXT,
+  selected_career_id UUID,
+  streak INTEGER DEFAULT 0,
+  last_test_date TIMESTAMPTZ,
+  notification_enabled BOOLEAN DEFAULT true,
+  created_at TIMESTAMPTZ DEFAULT now(),
+  updated_at TIMESTAMPTZ DEFAULT now()
+);
+
+-- 2. careers
+CREATE TABLE careers (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  name TEXT NOT NULL,
+  slug TEXT NOT NULL UNIQUE,
+  description TEXT,
+  icon TEXT,
+  benchmark_cri NUMERIC(5,2) DEFAULT 60.0,
+  is_active BOOLEAN DEFAULT true,
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+
+-- 3. skills
+CREATE TABLE skills (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  name TEXT NOT NULL,
+  description TEXT,
+  icon TEXT,
+  difficulty TEXT CHECK (difficulty IN ('beginner','intermediate','advanced')),
+  total_questions INTEGER DEFAULT 10,
+  is_active BOOLEAN DEFAULT true,
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+
+-- 4. career_skills (junction)
+CREATE TABLE career_skills (
+  career_id UUID REFERENCES careers(id) ON DELETE CASCADE,
+  skill_id UUID REFERENCES skills(id) ON DELETE CASCADE,
+  weight NUMERIC(5,2) NOT NULL DEFAULT 20.0,
+  PRIMARY KEY (career_id, skill_id)
+);
+
+-- 5. questions
+CREATE TABLE questions (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  skill_id UUID REFERENCES skills(id) ON DELETE CASCADE,
+  career_id UUID REFERENCES careers(id),
+  type TEXT NOT NULL CHECK (type IN ('mcq','coding','scenario')),
+  difficulty TEXT NOT NULL CHECK (difficulty IN ('easy','medium','hard')),
+  question_text TEXT NOT NULL,
+  options JSONB,              -- [{label,text}] for MCQ
+  correct_answer TEXT,       -- for MCQ
+  explanation TEXT,
+  starter_code TEXT,         -- for coding
+  language TEXT DEFAULT 'javascript',
+  test_cases JSONB,          -- [{input,expected,is_hidden}] for coding
+  scenario_context TEXT,     -- for scenario
+  time_limit_seconds INTEGER DEFAULT 60,
+  points INTEGER DEFAULT 1,
+  is_active BOOLEAN DEFAULT true,
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+
+-- 6. assessments
+CREATE TABLE assessments (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  user_id UUID REFERENCES profiles(id) ON DELETE CASCADE,
+  career_id UUID REFERENCES careers(id),
+  selected_skills UUID[],
+  status TEXT DEFAULT 'in_progress' CHECK (status IN ('in_progress','completed','abandoned')),
+  started_at TIMESTAMPTZ DEFAULT now(),
+  completed_at TIMESTAMPTZ,
+  total_time_seconds INTEGER
+);
+
+-- 7. mcq_responses
+CREATE TABLE mcq_responses (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  assessment_id UUID REFERENCES assessments(id) ON DELETE CASCADE,
+  question_id UUID REFERENCES questions(id),
+  skill_id UUID REFERENCES skills(id),
+  selected_answer TEXT,
+  is_correct BOOLEAN,
+  time_taken_seconds INTEGER,
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+
+-- 8. coding_responses
+CREATE TABLE coding_responses (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  assessment_id UUID REFERENCES assessments(id) ON DELETE CASCADE,
+  question_id UUID REFERENCES questions(id),
+  submitted_code TEXT,
+  language TEXT,
+  test_cases_passed INTEGER DEFAULT 0,
+  test_cases_total INTEGER DEFAULT 0,
+  ai_score NUMERIC(5,2),
+  ai_feedback TEXT,
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+
+-- 9. scenario_responses
+CREATE TABLE scenario_responses (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  assessment_id UUID REFERENCES assessments(id) ON DELETE CASCADE,
+  question_id UUID REFERENCES questions(id),
+  answer_text TEXT,
+  ai_score NUMERIC(5,2),
+  ai_feedback TEXT,
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+
+-- 10. cri_scores
+CREATE TABLE cri_scores (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  user_id UUID REFERENCES profiles(id) ON DELETE CASCADE,
+  assessment_id UUID REFERENCES assessments(id),
+  overall_score NUMERIC(5,2),
+  confidence_level TEXT CHECK (confidence_level IN ('high','medium','low')),
+  assessment_integrity NUMERIC(5,2),
+  skill_scores JSONB,         -- [{skill_id, skill_name, score}]
+  career_scores JSONB,        -- [{career_id, career_name, score, benchmark}]
+  parameters JSONB,           -- {problem_solving, applied_execution, communication, learning_agility, attention_to_detail, ai_collaboration}
+  month INTEGER,
+  year INTEGER,
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+
+-- 11. notifications
+CREATE TABLE notifications (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  user_id UUID REFERENCES profiles(id) ON DELETE CASCADE,
+  type TEXT CHECK (type IN ('daily_reminder','score_update','achievement','recommendation')),
+  title TEXT,
+  message TEXT,
+  is_read BOOLEAN DEFAULT false,
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+
+-- 12. leaderboard_cache (materialized, updated by Kafka consumer)
+CREATE TABLE leaderboard_cache (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  user_id UUID REFERENCES profiles(id) ON DELETE CASCADE,
+  user_name TEXT,
+  avatar_url TEXT,
+  career_name TEXT,
+  overall_cri NUMERIC(5,2),
+  rank INTEGER,
+  prev_rank INTEGER,
+  period TEXT CHECK (period IN ('daily','weekly','monthly','yearly','all_time')),
+  updated_at TIMESTAMPTZ DEFAULT now()
+);
+
+INDEXES (for 500 concurrent users — fast queries):
+CREATE INDEX idx_assessments_user_id ON assessments(user_id);
+CREATE INDEX idx_assessments_created ON assessments(user_id, started_at DESC);
+CREATE INDEX idx_cri_scores_user_id ON cri_scores(user_id);
+CREATE INDEX idx_cri_scores_month ON cri_scores(user_id, year, month);
+CREATE INDEX idx_mcq_responses_assessment ON mcq_responses(assessment_id);
+CREATE INDEX idx_leaderboard_period ON leaderboard_cache(period, overall_cri DESC);
+CREATE INDEX idx_questions_skill ON questions(skill_id, type, difficulty);
+CREATE INDEX idx_notifications_user ON notifications(user_id, is_read, created_at DESC);
+
+ROW LEVEL SECURITY — enable on all tables:
+ALTER TABLE profiles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE assessments ENABLE ROW LEVEL SECURITY;
+ALTER TABLE mcq_responses ENABLE ROW LEVEL SECURITY;
+ALTER TABLE coding_responses ENABLE ROW LEVEL SECURITY;
+ALTER TABLE scenario_responses ENABLE ROW LEVEL SECURITY;
+ALTER TABLE cri_scores ENABLE ROW LEVEL SECURITY;
+ALTER TABLE notifications ENABLE ROW LEVEL SECURITY;
+
+RLS POLICIES:
+-- profiles: users see/edit only their own
+CREATE POLICY "Users own profile" ON profiles FOR ALL USING (auth.uid() = id);
+-- assessments: users see only their own
+CREATE POLICY "Users own assessments" ON assessments FOR ALL USING (auth.uid() = user_id);
+-- cri_scores: users see only their own
+CREATE POLICY "Users own CRI" ON cri_scores FOR ALL USING (auth.uid() = user_id);
+-- notifications: users see only their own
+CREATE POLICY "Users own notifications" ON notifications FOR ALL USING (auth.uid() = user_id);
+-- leaderboard_cache: public read
+CREATE POLICY "Leaderboard public read" ON leaderboard_cache FOR SELECT USING (true);
+-- questions, careers, skills: public read
+ALTER TABLE questions ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Questions public read" ON questions FOR SELECT USING (is_active = true);
+CREATE POLICY "Careers public read" ON careers FOR SELECT USING (is_active = true);
+CREATE POLICY "Skills public read" ON skills FOR SELECT USING (is_active = true);
+
+Also create:
+- server/src/lib/supabase.ts — Supabase admin client (service role key, bypasses RLS)
+- client/src/lib/supabase.ts — Supabase browser client (anon key, respects RLS)
+- server/src/types/database.ts — TypeScript types for all tables (generate from schema)</pre>
+    <div class="prompt-note">Run this migration in Supabase Dashboard → SQL Editor. Then verify all tables exist with correct columns.</div>
+  </div>
+</div>
+
+<!-- P0.3 -->
+<div class="prompt-card" id="p0-3">
+  <div class="prompt-card-header">
+    <div>
+      <div class="prompt-id">PROMPT 0.3</div>
+      <div class="prompt-title">Redis + BullMQ + Upstash Kafka Setup</div>
+      <div class="prompt-meta">Queue, cache, and event streaming infrastructure.</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <span class="token-badge">Low tokens</span>
+      <button class="copy-btn" onclick="copyPrompt('t03')">Copy</button>
+    </div>
+  </div>
+  <div class="prompt-body">
+    <pre id="t03">Set up Redis (via Upstash), BullMQ job queues, and Upstash Kafka in the server/.
+
+FILE: server/src/lib/redis.ts
+- Connect to Upstash Redis using ioredis with UPSTASH_REDIS_URL + UPSTASH_REDIS_TOKEN
+- Export redis client
+- Add helper: cache.get(key), cache.set(key, value, ttlSeconds), cache.del(key)
+- TTL RULES (document as constants):
+  CAREERS_TTL = 3600        // 1 hour
+  SKILLS_TTL = 3600         // 1 hour
+  LEADERBOARD_TTL = 60      // 1 minute
+  USER_DASHBOARD_TTL = 120  // 2 minutes
+  USER_PROFILE_TTL = 300    // 5 minutes
+
+FILE: server/src/lib/queues.ts — BullMQ queues:
+Create 3 queues (all backed by the same Upstash Redis connection):
+1. aiEvalQueue — for AI evaluation jobs (coding + scenario answers)
+   - concurrency: 3
+   - rate: max 10 jobs/minute (to stay within Gemini free tier 15 req/min)
+   - retry: 3 attempts, exponential backoff
+2. notificationQueue — for sending emails via Resend
+   - concurrency: 5
+3. leaderboardQueue — for recalculating leaderboard after assessment complete
+   - concurrency: 2
+
+FILE: server/src/workers/aiEvalWorker.ts — BullMQ worker for aiEvalQueue:
+- Processes jobs with type: 'coding' or 'scenario'
+- Calls the AI service (see Prompt 0.4)
+- Updates coding_responses or scenario_responses in Supabase
+- On completion: publishes 'cri.score.updated' event to Kafka
+- On failure: logs to Sentry, marks job as failed
+
+FILE: server/src/workers/notificationWorker.ts:
+- Processes email jobs
+- Sends via Resend SMTP using nodemailer
+- Template: daily reminder, score update
+
+FILE: server/src/workers/leaderboardWorker.ts:
+- On 'assessment.completed' Kafka event → recalculate leaderboard_cache table
+- Runs Supabase aggregation query to get top 100 per period
+- Upserts into leaderboard_cache
+- Invalidates Redis leaderboard cache
+
+FILE: server/src/lib/kafka.ts — Upstash Kafka:
+- Connect using kafkajs with UPSTASH_KAFKA_BROKER, USERNAME, PASSWORD (SASL/SCRAM)
+- Export: kafka producer, and createConsumer(groupId, topics[])
+- TOPICS (create these in Upstash dashboard):
+  assessment.completed   → consumed by: leaderboard-worker, analytics-worker
+  cri.score.updated      → consumed by: dashboard-worker, recommendation-worker
+  user.notification      → consumed by: notification-worker (email)
+
+FILE: server/src/lib/kafkaConsumers.ts:
+- Start all consumers on server boot
+- assessment.completed → add job to leaderboardQueue
+- cri.score.updated → invalidate user dashboard Redis cache
+- user.notification → add job to notificationQueue
+
+FILE: server/src/jobs/cronJobs.ts — node-cron:
+- Daily at 9:00 AM IST (3:30 UTC): find users who haven't tested in 24h
+  → publish to user.notification Kafka topic (type: 'daily_reminder')
+  → reduce CRI score by 0.5 for each missed day (update cri_scores table)
+
+Add rate limiting middleware at server/src/middleware/rateLimiter.ts:
+- General API: 100 requests / 15 minutes per IP (express-rate-limit + Redis store)
+- Auth endpoints: 10 requests / hour per IP
+- AI evaluation endpoints: 5 requests / minute per user (Redis-based, by userId)
+- Leaderboard: 30 requests / minute (cached anyway)
+
+Export all workers and start them in server/src/index.ts on boot.</pre>
+    <div class="prompt-note">Verify by checking BullMQ dashboard (add bull-board package) at /admin/queues. Test Kafka by publishing a test event and confirming consumer receives it.</div>
+  </div>
+</div>
+
+<!-- P0.4 -->
+<div class="prompt-card" id="p0-4">
+  <div class="prompt-card-header">
+    <div>
+      <div class="prompt-id">PROMPT 0.4</div>
+      <div class="prompt-title">AI Evaluation Service (Gemini + Groq)</div>
+      <div class="prompt-meta">All AI calls go through BullMQ. Never called directly from routes.</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <span class="token-badge med">Medium tokens</span>
+      <button class="copy-btn" onclick="copyPrompt('t04')">Copy</button>
+    </div>
+  </div>
+  <div class="prompt-body">
+    <pre id="t04">Build the AI evaluation service in server/src/services/aiService.ts.
+
+AI PROVIDER PRIORITY:
+1. Primary: Google Gemini Flash (gemini-1.5-flash) — free: 15 req/min, 1M tokens/day
+2. Fallback: Groq (llama-3.1-8b-instant) — free: 14,400 req/day
+
+FILE: server/src/services/aiService.ts
+
+FUNCTION 1: evaluateCodingAnswer(params)
+Input: { code: string, language: string, questionText: string, testCases: TestCase[], starterCode: string }
+Output: { score: number (0-10), feedback: string, passedTests: number, totalTests: number, timeComplexity: string, suggestions: string[] }
+
+Gemini prompt template:
+"You are a senior software engineer evaluating a coding assessment.
+QUESTION: {questionText}
+SUBMITTED CODE ({language}): {code}
+VISIBLE TEST CASES: {testCases}
+
+Evaluate and respond in JSON only:
+{
+  score: 0-10,
+  feedback: "2-3 sentence overall feedback",
+  passedTests: number,
+  totalTests: number,
+  timeComplexity: "O(n) notation",
+  suggestions: ["improvement 1", "improvement 2"]
+}"
+
+FUNCTION 2: evaluateScenarioAnswer(params)
+Input: { answer: string, scenarioContext: string, questionText: string, career: string }
+Output: { score: number (0-15), feedback: string, parameters: { problemSolving: number, communication: number, appliedExecution: number, learningAgility: number } }
+
+Gemini prompt template:
+"You are evaluating a scenario-based answer for a {career} assessment.
+SCENARIO: {scenarioContext}
+QUESTION: {questionText}
+CANDIDATE ANSWER: {answer}
+
+Score each parameter 0-25 and respond in JSON only:
+{
+  score: 0-15,
+  feedback: "3-4 sentence detailed feedback",
+  parameters: {
+    problemSolving: 0-25,
+    communication: 0-25,
+    appliedExecution: 0-25,
+    learningAgility: 0-25
+  }
+}"
+
+FUNCTION 3: calculateCRI(params)
+Input: { mcqResponses[], codingResponse, scenarioResponse, careerBenchmark, skillWeights[] }
+Output: { overall: number, skillWise: [], careerWise: [], parameters: {}, confidenceLevel: string, assessmentIntegrity: number }
+
+CRI CALCULATION FORMULA:
+- MCQ score per skill = (correct / total) * 100
+- Weighted MCQ = sum(skillScore * skillWeight) / sum(weights)
+- Coding score = (aiScore / 10) * 100
+- Scenario score = (aiScore / 15) * 100
+- Overall CRI = (weightedMCQ * 0.5) + (codingScore * 0.3) + (scenarioScore * 0.2)
+- Confidence level: > 75 = high, 50-75 = medium, < 50 = low
+- Assessment integrity: based on time consistency (flagged if answered too fast)
+
+CRI PARAMETERS (derived from answer patterns):
+- problemSolving = (codingScore + mcqHardAccuracy) / 2
+- appliedExecution = codingScore
+- communication = scenarioParameters.communication
+- learningAgility = scenarioParameters.learningAgility
+- attentionToDetail = (mcqMediumAccuracy + assessmentIntegrity) / 2
+- aiCollaboration = scenarioParameters.problemSolving
+
+FALLBACK LOGIC:
+async function callAI(prompt: string): Promise<string> {
+  try {
+    // Try Gemini first
+    const gemini = new GoogleGenerativeAI(process.env.GEMINI_API_KEY)
+    const model = gemini.getGenerativeModel({ model: 'gemini-1.5-flash' })
+    const result = await model.generateContent(prompt)
+    return result.response.text()
+  } catch (geminiError) {
+    // Fallback to Groq
+    const groq = new Groq({ apiKey: process.env.GROQ_API_KEY })
+    const result = await groq.chat.completions.create({
+      model: 'llama-3.1-8b-instant',
+      messages: [{ role: 'user', content: prompt }],
+      temperature: 0.3
+    })
+    return result.choices[0].message.content
+  }
+}
+
+IMPORTANT:
+- Always parse AI response as JSON with try/catch
+- If JSON parse fails: return default scores (score: 0, feedback: "Evaluation pending")
+- Log all AI calls to Winston (provider used, tokens, latency)
+- Never expose API keys to client
+- All calls happen inside BullMQ workers ONLY — never from Express route handlers directly</pre>
+    <div class="prompt-warn">Test this before Phase 3. Run a manual job: add one item to aiEvalQueue and check the worker processes it and returns valid JSON scores.</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- PHASE 1 -->
+<!-- ═══════════════════════════════════════════════ -->
+<div class="phase-header" id="phase1">
+  <div class="phase-num ph-1">1</div>
+  <div>
+    <h2>Data Layer — Careers, Skills, Questions, RAG</h2>
+    <p>Populate your database. The assessment flow cannot work without this data.</p>
+  </div>
+</div>
+
+<!-- P1.1 -->
+<div class="prompt-card" id="p1-1">
+  <div class="prompt-card-header">
+    <div>
+      <div class="prompt-id">PROMPT 1.1</div>
+      <div class="prompt-title">Career & Skill Seed Data</div>
+      <div class="prompt-meta">All 12 careers with skills and weights. Idempotent seed script.</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <span class="token-badge med">Medium tokens</span>
+      <button class="copy-btn" onclick="copyPrompt('t11')">Copy</button>
+    </div>
+  </div>
+  <div class="prompt-body">
+    <pre id="t11">Create server/src/seed/seedCareers.ts — an idempotent seed script for all careers and skills.
+Use the Supabase admin client. Skip if record already exists (upsert by slug).
+
+CAREERS TO SEED (12 total):
+
+1. Frontend Developer | slug: frontend-developer | benchmark_cri: 65
+   Skills: HTML(20%), CSS(20%), JavaScript(25%), React(25%), TypeScript(10%)
+
+2. Backend Developer | slug: backend-developer | benchmark_cri: 65
+   Skills: Node.js(25%), Express.js(20%), PostgreSQL(20%), REST APIs(20%), Authentication(15%)
+
+3. Full Stack Developer | slug: full-stack-developer | benchmark_cri: 70
+   Skills: JavaScript(20%), React(20%), Node.js(20%), PostgreSQL(15%), System Design(15%), Git(10%)
+
+4. Mobile Developer | slug: mobile-developer | benchmark_cri: 65
+   Skills: React Native(30%), JavaScript(25%), Mobile UI/UX(20%), APIs Integration(15%), App Store Deploy(10%)
+
+5. DevOps Engineer | slug: devops-engineer | benchmark_cri: 70
+   Skills: Linux(20%), Docker(25%), Kubernetes(20%), CI/CD(20%), AWS/GCP Basics(15%)
+
+6. Data Scientist | slug: data-scientist | benchmark_cri: 68
+   Skills: Python(30%), Statistics(25%), Pandas/NumPy(20%), SQL(15%), Data Visualization(10%)
+
+7. Machine Learning Engineer | slug: ml-engineer | benchmark_cri: 72
+   Skills: Python(25%), ML Algorithms(25%), TensorFlow/PyTorch(20%), Math/Statistics(20%), MLOps(10%)
+
+8. UI/UX Designer | slug: ui-ux-designer | benchmark_cri: 62
+   Skills: Figma(30%), Design Systems(25%), User Research(20%), Prototyping(15%), Accessibility(10%)
+
+9. QA Engineer | slug: qa-engineer | benchmark_cri: 60
+   Skills: Manual Testing(25%), Automation Testing(25%), API Testing(20%), Test Planning(15%), Bug Reporting(15%)
+
+10. Cloud Engineer | slug: cloud-engineer | benchmark_cri: 70
+    Skills: AWS/GCP/Azure(30%), Infrastructure as Code(25%), Networking(20%), Security(15%), Cost Optimization(10%)
+
+11. Cybersecurity Analyst | slug: cybersecurity-analyst | benchmark_cri: 68
+    Skills: Network Security(25%), Threat Analysis(25%), Penetration Testing(20%), SIEM Tools(15%), Compliance(15%)
+
+12. Blockchain Developer | slug: blockchain-developer | benchmark_cri: 72
+    Skills: Solidity(30%), Web3.js/Ethers.js(25%), Smart Contracts(20%), DeFi Concepts(15%), Security Auditing(10%)
+
+SEED SCRIPT REQUIREMENTS:
+- Use supabaseAdmin.from('careers').upsert([...], { onConflict: 'slug' })
+- Use supabaseAdmin.from('skills').upsert([...], { onConflict: 'name' })
+- Use supabaseAdmin.from('career_skills').upsert([...], { onConflict: 'career_id,skill_id' })
+- Log: "Seeded X careers, Y skills, Z career_skill mappings"
+- Add npm script: "seed:careers": "tsx src/seed/seedCareers.ts"
+- Make it runnable: npx tsx server/src/seed/seedCareers.ts</pre>
+  </div>
+</div>
+
+<!-- P1.2 -->
+<div class="prompt-card" id="p1-2">
+  <div class="prompt-card-header">
+    <div>
+      <div class="prompt-id">PROMPT 1.2</div>
+      <div class="prompt-title">MCQ Question Bank — Frontend Developer</div>
+      <div class="prompt-meta">10 questions per skill. 4 easy + 3 medium + 3 hard. Covers HTML, CSS, JS, React, TypeScript.</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <span class="token-badge med">Medium tokens</span>
+      <button class="copy-btn" onclick="copyPrompt('t12')">Copy</button>
+    </div>
+  </div>
+  <div class="prompt-body">
+    <pre id="t12">Create server/src/seed/seedQuestions.ts — seed MCQ questions for Frontend Developer career.
+
+Each skill needs exactly 10 MCQ questions:
+- 4 EASY (syntax, definitions, basic concepts) — points: 1
+- 3 MEDIUM (how it works, usage patterns) — points: 2
+- 3 HARD (debugging, edge cases, best practices, tricky behavior) — points: 3
+
+time_limit_seconds: easy=45, medium=60, hard=90
+
+FORMAT per question:
+{
+  skill_id: <from DB>,
+  career_id: <frontend-developer id>,
+  type: 'mcq',
+  difficulty: 'easy'|'medium'|'hard',
+  question_text: "...",
+  options: [
+    { label: "A", text: "..." },
+    { label: "B", text: "..." },
+    { label: "C", text: "..." },
+    { label: "D", text: "..." }
+  ],
+  correct_answer: "A"|"B"|"C"|"D",
+  explanation: "Why this answer is correct...",
+  points: 1|2|3,
+  time_limit_seconds: 45|60|90
+}
+
+SKILLS TO COVER (write 10 questions each):
+
+HTML (10 questions):
+Easy: semantic elements, DOCTYPE, forms, attributes
+Medium: accessibility (ARIA), meta tags, forms validation, SEO basics
+Hard: shadow DOM, custom elements, HTML parsing edge cases
+
+CSS (10 questions):
+Easy: selectors, box model, display values, colors
+Medium: flexbox, grid, specificity, pseudo-classes
+Hard: CSS custom properties cascade, stacking context, BFC, will-change
+
+JavaScript (10 questions):
+Easy: data types, var/let/const, basic functions, arrays
+Medium: closures, promises, event loop basics, prototypes
+Hard: event loop execution order, WeakMap/WeakRef, generator functions, Symbol
+
+React (10 questions):
+Easy: JSX, props, state, component types
+Medium: useEffect dependencies, useMemo vs useCallback, controlled components
+Hard: concurrent mode, fiber reconciler, custom hooks pitfalls, render optimization
+
+TypeScript (10 questions):
+Easy: basic types, interfaces, type aliases
+Medium: generics, union types, type narrowing, utility types
+Hard: conditional types, mapped types, infer keyword, template literal types
+
+Total: 50 questions. Add npm script: "seed:questions": "tsx src/seed/seedQuestions.ts"</pre>
+  </div>
+</div>
+
+<!-- P1.3 -->
+<div class="prompt-card" id="p1-3">
+  <div class="prompt-card-header">
+    <div>
+      <div class="prompt-id">PROMPT 1.3</div>
+      <div class="prompt-title">Coding + Scenario Questions (All Careers)</div>
+      <div class="prompt-meta">2 coding questions + 1 scenario per career = 36 questions total.</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <span class="token-badge med">Medium tokens</span>
+      <button class="copy-btn" onclick="copyPrompt('t13')">Copy</button>
+    </div>
+  </div>
+  <div class="prompt-body">
+    <pre id="t13">Add to server/src/seed/seedQuestions.ts — coding and scenario questions for all 12 careers.
+
+CODING QUESTIONS (2 per career, difficulty: medium + hard):
+Format:
+{
+  type: 'coding',
+  difficulty: 'medium'|'hard',
+  question_text: "Problem statement...",
+  starter_code: "function solution(input) {\n  // Write your code here\n}",
+  language: 'javascript',
+  test_cases: [
+    { input: "...", expected: "...", is_hidden: false },
+    { input: "...", expected: "...", is_hidden: false },
+    { input: "...", expected: "...", is_hidden: true },
+    { input: "...", expected: "...", is_hidden: true }
+  ],
+  time_limit_seconds: 1800,
+  points: 10
+}
+
+EXAMPLE — Frontend Developer coding questions:
+Q1 (medium): "Implement a debounce function that delays invoking fn until after wait milliseconds..."
+Q2 (hard): "Implement a virtual DOM diff algorithm that returns the minimum set of operations..."
+
+Write similar pairs for remaining 11 careers. Each coding question must have:
+- Clear problem statement
+- Working starter code skeleton
+- 4 test cases (2 visible, 2 hidden)
+- Real-world relevance to the career
+
+SCENARIO QUESTIONS (1 per career):
+Format:
+{
+  type: 'scenario',
+  difficulty: 'medium',
+  scenario_context: "You are a [role] at a [company type]. [Situation description 3-4 sentences]...",
+  question_text: "How would you approach this? What trade-offs would you consider? What would your action plan be?",
+  time_limit_seconds: 600,
+  points: 15
+}
+
+EXAMPLE — Frontend Developer scenario:
+Context: "You are a frontend developer at a fast-growing e-commerce startup. The CEO reports that the checkout page takes 8 seconds to load on mobile, causing 40% cart abandonment. You have 2 weeks before the next product launch."
+Question: "How would you diagnose, prioritize, and fix the performance issues? What metrics would you track?"
+
+Write scenarios for all 12 careers. Make them realistic, open-ended, and career-specific.</pre>
+  </div>
+</div>
+
+<!-- P1.4 -->
+<div class="prompt-card" id="p1-4">
+  <div class="prompt-card-header">
+    <div>
+      <div class="prompt-id">PROMPT 1.4</div>
+      <div class="prompt-title">RAG System — Supabase pgvector</div>
+      <div class="prompt-meta">Embed question bank into pgvector for AI-powered question retrieval.</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <span class="token-badge">Low tokens</span>
+      <button class="copy-btn" onclick="copyPrompt('t14')">Copy</button>
+    </div>
+  </div>
+  <div class="prompt-body">
+    <pre id="t14">Set up RAG (Retrieval-Augmented Generation) using Supabase pgvector extension.
+This is used to find similar questions and power AI evaluation context.
+
+STEP 1 — Enable pgvector in Supabase:
+Add to migration file (run in Supabase SQL Editor):
+  CREATE EXTENSION IF NOT EXISTS vector;
+
+  ALTER TABLE questions ADD COLUMN IF NOT EXISTS embedding vector(768);
+
+  CREATE INDEX IF NOT EXISTS idx_questions_embedding
+    ON questions USING ivfflat (embedding vector_cosine_ops)
+    WITH (lists = 100);
+
+  CREATE OR REPLACE FUNCTION match_questions(
+    query_embedding vector(768),
+    match_threshold float DEFAULT 0.7,
+    match_count int DEFAULT 5,
+    filter_skill_id uuid DEFAULT NULL
+  )
+  RETURNS TABLE (
+    id uuid, question_text text, type text,
+    difficulty text, similarity float
+  )
+  LANGUAGE sql STABLE AS $$
+    SELECT id, question_text, type, difficulty,
+      1 - (embedding <=> query_embedding) AS similarity
+    FROM questions
+    WHERE (filter_skill_id IS NULL OR skill_id = filter_skill_id)
+      AND 1 - (embedding <=> query_embedding) > match_threshold
+      AND is_active = true
+    ORDER BY similarity DESC
+    LIMIT match_count;
+  $$;
+
+STEP 2 — server/src/services/ragService.ts:
+
+async function generateEmbedding(text: string): Promise<number[]> {
+  // Use Gemini text-embedding-004 (free)
+  const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY)
+  const model = genAI.getGenerativeModel({ model: 'text-embedding-004' })
+  const result = await model.embedContent(text)
+  return result.embedding.values
+}
+
+async function embedAllQuestions(): Promise<void> {
+  // Fetch all questions without embeddings
+  // Generate embedding for each question_text
+  // Batch update in groups of 10 (respect Gemini rate limits)
+  // Add 200ms delay between batches
+}
+
+async function findSimilarQuestions(queryText: string, skillId?: string): Promise<Question[]> {
+  const embedding = await generateEmbedding(queryText)
+  const { data } = await supabaseAdmin.rpc('match_questions', {
+    query_embedding: embedding,
+    match_threshold: 0.7,
+    match_count: 5,
+    filter_skill_id: skillId || null
+  })
+  return data
+}
+
+STEP 3 — Add npm script:
+"seed:embeddings": "tsx src/seed/seedEmbeddings.ts"
+— runs embedAllQuestions() after questions are seeded
+
+STEP 4 — Use in AI evaluation:
+In evaluateScenarioAnswer(), call findSimilarQuestions(answer, skillId)
+to provide context to Gemini about similar high-quality answers from the question bank.</pre>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- PHASE 2 -->
+<!-- ═══════════════════════════════════════════════ -->
+<div class="phase-header" id="phase2">
+  <div class="phase-num ph-2">2</div>
+  <div>
+    <h2>Auth & Public UI — Landing, Login, Signup</h2>
+    <p>Public-facing pages. First impression. Dark/light mode from day one.</p>
+  </div>
+</div>
+
+<!-- P2.1 -->
+<div class="prompt-card" id="p2-1">
+  <div class="prompt-card-header">
+    <div>
+      <div class="prompt-id">PROMPT 2.1</div>
+      <div class="prompt-title">Landing Page</div>
+      <div class="prompt-meta">Premium, animated, dark-first. Converts visitors to signups.</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <span class="token-badge high">High tokens</span>
+      <button class="copy-btn" onclick="copyPrompt('t21')">Copy</button>
+    </div>
+  </div>
+  <div class="prompt-body">
+    <pre id="t21">Build client/src/pages/LandingPage.tsx — the public landing page for SkillEvaluate CRI Platform.
+
+DESIGN DIRECTION: Premium dark-first SaaS. Refined, not flashy.
+Think: Linear.app meets Vercel meets a career platform.
+Font: Plus Jakarta Sans (headings, 700), DM Sans (body, 400).
+Colors: Dark bg #0f172a, primary blue #2563eb, accent teal #0d9488.
+Glassmorphism cards: backdrop-blur-md, bg-white/5, border border-white/10.
+
+SECTIONS (build all of them):
+
+1. NAVBAR (sticky, blur on scroll):
+   - Left: Logo (blue circle + "SkillEvaluate" text)
+   - Center: Links — Features | How it Works | Leaderboard (scroll to sections)
+   - Right: Dark/Light toggle + "Login" (ghost) + "Get Started" (blue solid, rounded-lg)
+   - On scroll > 50px: add backdrop-blur + border-bottom
+   - Mobile: hamburger menu with slide-down drawer
+
+2. HERO SECTION:
+   - Subtle grid background pattern (CSS grid lines, low opacity)
+   - Small badge above headline: "AI-Powered Career Assessment Platform"
+   - Main headline (64px, bold, 2 lines):
+     "Know Exactly Where\nYou Stand. Get Your CRI Score."
+     — Blue gradient on "CRI Score"
+   - Subtext (18px, text-slate-400, max-width 520px):
+     "AI-evaluated technical assessments that measure real skills across coding, problem-solving, and applied execution."
+   - CTA row: "Start Free Assessment →" (blue solid) + "View Leaderboard" (ghost)
+   - Floating stats cards (animate in with stagger, Framer Motion):
+     "500+ Users" | "12 Career Paths" | "AI-Evaluated" | "Real-time CRI Score"
+   - Mock dashboard preview image (div with glassmorphism card showing fake metrics)
+
+3. HOW IT WORKS (id="how-it-works"):
+   - Section title: "Four steps to your career score"
+   - 4 steps in horizontal timeline (desktop) / vertical (mobile):
+     Step 1: Choose Career (briefcase icon)
+     Step 2: Select Skills (lightning icon)
+     Step 3: Take Assessment — MCQ + Coding + Scenario (clipboard icon)
+     Step 4: Get CRI Score + Recommendations (chart icon)
+   - Steps connected by dotted line
+   - Animate in on scroll (Framer Motion whileInView)
+
+4. FEATURES GRID (id="features"):
+   - Section title: "Everything you need to measure career readiness"
+   - 6 cards in 3-col grid (desktop), 2-col (tablet), 1-col (mobile):
+     1. MCQ Testing — 10 questions per skill, timed, difficulty-graded
+     2. Coding IDE — Monaco editor, test cases, AI-graded
+     3. AI Scenario Evaluation — Written answers, Gemini AI evaluation
+     4. CRI Dashboard — Real-time score tracking with charts
+     5. Leaderboard — Top 100 ranking, daily/weekly/monthly filters
+     6. Career Recommendations — Smart alternatives based on your score
+   - Each card: glassmorphism, icon, title, description, hover lift (translateY -4px)
+
+5. CRI SCORE PREVIEW (id="cri"):
+   - Section title: "Your CRI measures what matters"
+   - 6 CRI parameters displayed as horizontal progress bars:
+     Problem Solving | Applied Execution | Communication
+     Learning Agility | Attention to Detail | AI Collaboration
+   - Animated fill on scroll (Framer Motion)
+   - Right side: circular CRI score gauge (SVG, animated from 0 to 78)
+
+6. LEADERBOARD PREVIEW:
+   - Section title: "See where you rank"
+   - Mock leaderboard table showing 5 rows (fake data, users blurred/anonymized)
+   - Gold/silver/bronze rank badges for top 3
+   - CTA: "See Full Leaderboard →"
+
+7. FOOTER:
+   - Logo + tagline
+   - Links: Privacy Policy | Terms | Contact
+   - Copyright: "© 2024 SkillEvaluate. Built for developers."
+
+ANIMATIONS (Framer Motion):
+- Hero: staggered fade-in-up for headline, subtext, CTAs (0.15s delay each)
+- Stats cards: slide in from bottom with spring animation
+- Feature cards: fade-in-up on scroll (staggered, 0.1s each)
+- CRI bars: animate width from 0 to value on scroll
+- Number counters on stats: count up animation
+
+DARK/LIGHT MODE:
+- Use Tailwind dark: classes throughout
+- Light mode: white bg, slate-900 text, cards with border-slate-200
+- Dark mode: #0f172a bg, slate-100 text, glassmorphism cards
+- Mode syncs with system preference + manual toggle stored in localStorage
+
+ROUTES: clicking "Get Started" → /signup, "Login" → /login, "Leaderboard" → /dashboard/leaderboard</pre>
+    <div class="prompt-note">After building: check mobile layout at 375px width. Verify animations run at 60fps (no janky scroll). Test dark/light toggle.</div>
+  </div>
+</div>
+
+<!-- P2.2 -->
+<div class="prompt-card" id="p2-2">
+  <div class="prompt-card-header">
+    <div>
+      <div class="prompt-id">PROMPT 2.2</div>
+      <div class="prompt-title">Login / Signup / Admin Login Pages</div>
+      <div class="prompt-meta">Supabase Auth only. Split layout. Full validation.</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <span class="token-badge med">Medium tokens</span>
+      <button class="copy-btn" onclick="copyPrompt('t22')">Copy</button>
+    </div>
+  </div>
+  <div class="prompt-body">
+    <pre id="t22">Build 3 auth pages using Supabase Auth + React Hook Form + Zod validation.
+
+SHARED LAYOUT: Split screen
+- Left panel (hidden on mobile): branding, animated stats, testimonial quote
+  Background: dark gradient #0f172a → #1e3a5f
+  Content: Logo + tagline + 3 floating metric cards (CRI score preview)
+- Right panel: form on white/dark card, centered
+
+AUTH LIBRARY: Use @supabase/ssr client only. No Firebase auth.
+
+PAGE 1: client/src/pages/LoginPage.tsx (/login)
+Form fields (React Hook Form + Zod):
+  - Email (required, valid email format)
+  - Password (required, min 6 chars)
+  - "Remember me" checkbox
+  - "Forgot password?" link (right-aligned, below password)
+Submit button: "Sign In" with loading spinner (disable on submit)
+Below form: "Don't have an account? Sign up →" link
+Google OAuth button: "Continue with Google" (Supabase OAuth, not Firebase)
+  — use supabase.auth.signInWithOAuth({ provider: 'google' })
+On success: redirect to /dashboard/home
+On error: show inline error below form (red text, slide-in animation)
+
+Supabase call:
+  const { error } = await supabase.auth.signInWithPassword({ email, password })
+  if error → display error.message
+  if success → navigate('/dashboard/home')
+
+PAGE 2: client/src/pages/SignupPage.tsx (/signup)
+Form fields:
+  - Full Name (required, min 2 chars)
+  - Email (required, valid)
+  - Password (required, min 8 chars, must contain 1 number + 1 uppercase)
+  - Confirm Password (must match password)
+  - Terms checkbox: "I agree to Terms of Service and Privacy Policy"
+Submit: "Create Account" with spinner
+Below form: "Already have an account? Sign in →"
+
+On Supabase signup success:
+  1. supabase.auth.signUp({ email, password, options: { data: { name } } })
+  2. Supabase trigger automatically creates profiles row (set up DB trigger in migration)
+  3. Redirect to /assessment/career with welcome toast
+
+DB TRIGGER (add to migration):
+  CREATE OR REPLACE FUNCTION handle_new_user()
+  RETURNS TRIGGER AS $$
+  BEGIN
+    INSERT INTO profiles (id, name, email)
+    VALUES (NEW.id, NEW.raw_user_meta_data->>'name', NEW.email);
+    RETURN NEW;
+  END;
+  $$ LANGUAGE plpgsql SECURITY DEFINER;
+
+  CREATE TRIGGER on_auth_user_created
+    AFTER INSERT ON auth.users
+    FOR EACH ROW EXECUTE FUNCTION handle_new_user();
+
+PAGE 3: client/src/pages/AdminLoginPage.tsx (/admin/login)
+Design: Minimal, serious, all-dark. No split layout.
+Centered card on dark background with subtle grid pattern.
+Badge at top: "Admin Portal — Restricted Access" (red badge)
+Form fields:
+  - Email
+  - Password
+  - Admin Secret Key (extra field — verify against env var on server)
+Submit: "Access Admin Portal"
+No signup link. No Google OAuth.
+
+Admin auth flow:
+  1. Client calls POST /api/auth/admin-login with { email, password, adminKey }
+  2. Server verifies adminKey === process.env.ADMIN_SECRET_KEY
+  3. Server calls supabaseAdmin.auth.signInWithPassword()
+  4. Server verifies profile.role === 'admin'
+  5. Returns JWT session to client
+  6. Client stores in localStorage (admin session)
+  7. Redirect to /admin/dashboard
+
+PROTECTED ROUTES:
+Create client/src/components/ProtectedRoute.tsx:
+  - Checks supabase.auth.getSession()
+  - If no session → redirect to /login
+  - If session but wrong role → redirect to /
+  - Wrap /dashboard/* and /assessment/* routes with role='user'
+  - Wrap /admin/* routes with role='admin'
+
+FORM VALIDATION ERRORS (show inline, not toast):
+  - Red border on invalid field
+  - Error message below field (fade in, 12px red text)
+  - Clear error when user starts typing
+
+SERVER ENDPOINT: POST /api/auth/admin-login in server/src/routes/auth.ts</pre>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- PHASE 3 -->
+<!-- ═══════════════════════════════════════════════ -->
+<div class="phase-header" id="phase3">
+  <div class="phase-num ph-3">3</div>
+  <div>
+    <h2>Assessment Flow — Career → MCQ → Coding → Scenario</h2>
+    <p>The core product. Build these in order. Each page feeds the next.</p>
+  </div>
+</div>
+
+<!-- P3.1 -->
+<div class="prompt-card" id="p3-1">
+  <div class="prompt-card-header">
+    <div>
+      <div class="prompt-id">PROMPT 3.1</div>
+      <div class="prompt-title">Career Select + Skill Select Pages</div>
+      <div class="prompt-meta">Assessment onboarding. Fetches from Supabase with Redis cache.</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <span class="token-badge med">Medium tokens</span>
+      <button class="copy-btn" onclick="copyPrompt('t31')">Copy</button>
+    </div>
+  </div>
+  <div class="prompt-body">
+    <pre id="t31">Build the assessment onboarding pages inside the AssessmentLayout.
+
+ASSESSMENT LAYOUT (client/src/layouts/AssessmentLayout.tsx):
+- Fixed top progress bar (4 steps): Career → Skills → Assessment → Results
+- Current step highlighted in blue
+- "Exit Assessment" button top-right (confirms before exiting)
+- Main content area: <Outlet /> centered, max-width 800px
+- Dark/light mode support
+- Store assessment state in Zustand store (client/src/store/assessmentStore.ts)
+
+ZUSTAND STORE (assessmentStore.ts):
+{
+  assessmentId: string | null,
+  selectedCareer: Career | null,
+  selectedSkills: Skill[],
+  currentSection: 'mcq' | 'coding' | 'scenario' | null,
+  currentSkillIndex: number,
+  mcqAnswers: Record<questionId, answer>,
+  timeRemaining: number,
+  setCareer: (career) => void,
+  setSkills: (skills[]) => void,
+  setMcqAnswer: (questionId, answer) => void,
+  startAssessment: () => void,
+  reset: () => void
+}
+
+PAGE 1: client/src/pages/assessment/CareerSelectPage.tsx
+
+Layout:
+- Step indicator: Step 1 of 4
+- Title: "What career are you preparing for?"
+- Subtitle: "Choose one career path to assess your readiness"
+
+Career grid:
+- 3 columns desktop, 2 tablet, 1 mobile
+- Each career card (min-height 140px):
+  - Icon (emoji or lucide icon based on career)
+  - Career name (16px semibold)
+  - Short description (12px, 1 line)
+  - "X skills tested" badge (blue pill)
+  - Border: default slate-200/dark slate-700
+  - Selected state: blue border + blue bg-blue-50 + checkmark icon top-right
+  - Hover: scale(1.02), shadow-md, 0.15s transition
+- Fetch from GET /api/careers (cached 1hr in Redis)
+- Loading state: skeleton cards (6 skeleton items)
+
+Bottom bar (sticky):
+- Left: "Select a career to continue" (grayed) OR career name when selected
+- Right: "Continue →" button (disabled until selected, blue when active)
+- On continue: setCareer(selected), navigate to /assessment/skills
+
+PAGE 2: client/src/pages/assessment/SkillSelectPage.tsx
+
+Layout:
+- Step indicator: Step 2 of 4
+- Title: "Which skills do you want to test?"
+- Subtitle: "Select at least 2 skills. Each skill = 10 MCQ questions (10 min)."
+- Estimated time shown below: "Estimated time: ~X minutes"
+
+Skills display:
+- Fetched from GET /api/careers/:id/skills
+- Toggle chips layout (flex-wrap)
+- Each chip: skill name + difficulty badge + select/deselect
+- Selected: filled blue background, white text, checkmark
+- Unselected: outlined, slate text
+- "Select All" / "Deselect All" link above chips
+- Minimum 2 skills required — show warning if < 2 selected
+
+Below skills: "What to expect" expandable section:
+- 10 MCQ questions per skill (10 min each)
+- 1 coding question (30 min)
+- 1 scenario question (10 min)
+- AI evaluates coding + scenario automatically
+
+Bottom bar:
+- "← Back" (ghost) + "Start Assessment →" (blue, disabled if < 2 skills)
+- On start:
+  1. POST /api/assessments/start { careerId, skillIds }
+  2. Server creates assessment record in Supabase
+  3. Returns assessmentId
+  4. setSkills(selected), startAssessment(), navigate('/assessment/mcq')
+
+API ENDPOINTS (add to server/src/routes/):
+GET /api/careers → list all active careers (Redis cache, TTL: 3600s)
+GET /api/careers/:id/skills → skills for career (Redis cache, TTL: 3600s)
+POST /api/assessments/start → create assessment, return id (auth required)</pre>
+  </div>
+</div>
+
+<!-- P3.2 -->
+<div class="prompt-card" id="p3-2">
+  <div class="prompt-card-header">
+    <div>
+      <div class="prompt-id">PROMPT 3.2</div>
+      <div class="prompt-title">MCQ Assessment Page</div>
+      <div class="prompt-meta">Timed, per-skill, auto-submits. Duolingo-style flow.</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <span class="token-badge high">High tokens</span>
+      <button class="copy-btn" onclick="copyPrompt('t32')">Copy</button>
+    </div>
+  </div>
+  <div class="prompt-body">
+    <pre id="t32">Build client/src/pages/assessment/MCQPage.tsx — the timed MCQ assessment page.
+
+LAYOUT (3-panel on desktop):
+Left sidebar (220px, hidden on mobile):
+  - Skill name + progress (3/10 questions)
+  - Question dot grid: 10 dots, colored by status:
+    gray = not visited, blue = answered, amber = flagged, red = skipped
+  - Time remaining per skill (large, countdown)
+
+Main area:
+  - Top bar: skill badge + "Question X of 10" + difficulty badge (green/amber/red)
+  - Question card (white/dark card, rounded-xl, shadow):
+    - Question text (18px, semibold, line-height: 1.6)
+    - 4 option buttons (full width, stacked):
+      - Default: outlined, slate border
+      - Hover: bg-slate-50 (light) / bg-slate-800 (dark)
+      - Selected: bg-blue-600 text-white border-blue-600
+      - After submit: correct=green, incorrect=red, correct-answer shown in green
+    - "Flag this question" toggle (bookmark icon, amber when flagged)
+  - Bottom bar: "← Previous" + "Next →" or "Submit Section" on last question
+
+Right panel (180px, desktop only):
+  - "Questions" section label
+  - Mini grid of question numbers, clickable to jump
+  - Flag count badge
+
+TIMER BEHAVIOR:
+- 10:00 countdown per skill, displayed as MM:SS
+- > 2:00 remaining: blue color
+- 1:00-2:00 remaining: amber color + pulse animation
+- < 1:00 remaining: red color + fast pulse
+- 00:00: auto-submit current skill's answers, advance to next skill
+- Timer persists in Zustand store + localStorage (survives page refresh)
+
+QUESTION FLOW:
+- Load questions: GET /api/assessments/:id/mcq/:skillId
+  Returns 10 questions (shuffled, difficulty-sorted: 4 easy first, then medium, then hard)
+- User selects answer → store in assessmentStore.mcqAnswers (not submitted yet)
+- "Submit Section" click → POST /api/assessments/:id/mcq/submit { skillId, answers[] }
+  → server saves mcq_responses to Supabase
+  → if more skills: load next skill's questions
+  → if last skill: navigate to /assessment/coding
+
+SKILL CYCLING:
+- Show current skill name in top badge
+- Between skills: full-screen transition overlay "Moving to next skill: CSS →"
+- Progress: "Skill 2 of 4"
+
+ANIMATIONS:
+- Question slide in from right (new question) / slide out left (previous)
+- Option selection: scale(0.98) press effect + 0.1s color transition
+- Timer warning: pulse animation using Framer Motion
+
+MOBILE LAYOUT:
+- No sidebar
+- Top: skill name + timer inline
+- Bottom: question dots as horizontal scroll chips
+- Navigation: swipe gestures OR Next/Prev buttons
+
+API ENDPOINTS:
+GET /api/assessments/:id/mcq/:skillId → returns 10 questions, randomized
+POST /api/assessments/:id/mcq/submit → saves responses, returns next step info</pre>
+  </div>
+</div>
+
+<!-- P3.3 -->
+<div class="prompt-card" id="p3-3">
+  <div class="prompt-card-header">
+    <div>
+      <div class="prompt-id">PROMPT 3.3</div>
+      <div class="prompt-title">Coding IDE Page</div>
+      <div class="prompt-meta">Monaco Editor. LeetCode-style 3-panel layout. AI-graded via BullMQ.</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <span class="token-badge high">High tokens</span>
+      <button class="copy-btn" onclick="copyPrompt('t33')">Copy</button>
+    </div>
+  </div>
+  <div class="prompt-body">
+    <pre id="t33">Build client/src/pages/assessment/CodingIDEPage.tsx — the VS Code / LeetCode style coding IDE.
+
+LAYOUT (3-panel, resizable on desktop):
+Panel 1 — Problem Description (35% width):
+  Tabs: "Description" | "Test Cases" | "Hints"
+  Description tab:
+    - Question title + difficulty badge
+    - Problem statement (rendered as markdown, use react-markdown)
+    - Examples section: each example in a code block (input/output/explanation)
+    - Constraints list
+  Test Cases tab:
+    - 2 visible test cases shown as input/output pairs
+    - After "Run Code": show pass/fail status per test case
+  Sticky bottom: Timer (30:00 countdown) in red when < 5 min
+
+Panel 2 — Code Editor (50% width):
+  Top bar:
+    - Language selector dropdown: JavaScript (default) | Python | Java | TypeScript
+    - "Reset Code" button (confirms before reset)
+    - Theme toggle (syncs with app dark/light mode)
+  Monaco Editor (@monaco-editor/react):
+    - theme: "vs-dark" (dark mode) | "light" (light mode)
+    - language: javascript (or selected)
+    - fontSize: 14px
+    - minimap: { enabled: false }
+    - lineNumbers: "on"
+    - tabSize: 2
+    - wordWrap: "on"
+    - Pre-filled with starter_code from question
+    - Auto-format on paste
+  Bottom action bar:
+    - "Run Code" button (green outline) — tests against visible cases
+    - "Submit" button (blue solid) — final submit, goes to BullMQ
+
+Panel 3 — Output / Results (15% width, collapsible):
+  Default state: "Run your code to see output"
+  After "Run Code":
+    - Console output area (monospace, dark bg)
+    - Test case results: each row = input | expected | actual | pass/fail icon
+    - Execution time displayed
+  After "Submit":
+    - Shows "Evaluating with AI..." skeleton
+    - Then shows final score when done
+
+TIMER:
+- 30 minutes countdown
+- Stored in Zustand + localStorage
+- Auto-submits on 00:00
+
+"Run Code" flow:
+  POST /api/assessments/:id/coding/run
+  Body: { code, language, assessmentId }
+  Server runs code against visible test cases (use vm2 sandbox or quick-eval)
+  Returns: { results: [{input, expected, actual, passed}], console: string }
+  Client shows results in Panel 3
+
+"Submit" flow:
+  POST /api/assessments/:id/coding/submit
+  Body: { code, language }
+  Server:
+    1. Saves to coding_responses table
+    2. Adds job to aiEvalQueue: { type: 'coding', codingResponseId }
+    3. Returns immediately with { status: 'evaluating', jobId }
+  Client: shows "AI is evaluating your code..." toast
+  Navigate to /assessment/scenario (don't wait for AI — it runs in background)
+
+MOBILE LAYOUT:
+  - Bottom tab bar: "Problem" | "Code" | "Results"
+  - Monaco editor height: 320px
+  - Reduced font size: 13px
+
+KEYBOARD SHORTCUTS (show in tooltip):
+  Ctrl+Enter → Run Code
+  Ctrl+Shift+Enter → Submit
+  Ctrl+Z → Undo
+  Alt+Shift+F → Format code
+
+API ENDPOINTS:
+GET /api/assessments/:id/coding → returns question + starter code
+POST /api/assessments/:id/coding/run → run against visible test cases
+POST /api/assessments/:id/coding/submit → enqueue AI evaluation job</pre>
+  </div>
+</div>
+
+<!-- P3.4 -->
+<div class="prompt-card" id="p3-4">
+  <div class="prompt-card-header">
+    <div>
+      <div class="prompt-id">PROMPT 3.4</div>
+      <div class="prompt-title">Scenario Page + AI Evaluation Modal</div>
+      <div class="prompt-meta">Written answer → AI evaluates → redirect to dashboard with score.</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <span class="token-badge med">Medium tokens</span>
+      <button class="copy-btn" onclick="copyPrompt('t34')">Copy</button>
+    </div>
+  </div>
+  <div class="prompt-body">
+    <pre id="t34">Build client/src/pages/assessment/ScenarioPage.tsx + the AI evaluation modal.
+
+PAGE LAYOUT (clean, minimal, distraction-free):
+Top bar:
+  - "Final Section" badge (purple)
+  - Timer: 10:00 countdown
+  - Step indicator: Step 3 of 4
+
+Scenario Context box:
+  - Gray/slate background card with left border (blue, 4px)
+  - Label: "📋 Scenario Context" (small, uppercase, letter-spaced)
+  - Scenario text (15px, italic, line-height 1.8)
+  - Subtle paper texture or light pattern background
+
+Question:
+  - "Your Task:" label (blue, semibold)
+  - Question text (20px, semibold, dark, line-height 1.6)
+
+Answer section:
+  - Label: "Your Answer" + word count (live): "147 words · Minimum 50 recommended"
+  - Textarea (auto-grows, min-height 200px, max-height 500px):
+    - Placeholder: "Write your detailed answer here. Be specific about your approach, reasoning, and trade-offs..."
+    - Border: default slate, focus: blue ring
+    - Font: DM Mono or DM Sans, 15px, line-height 1.7
+    - spellCheck enabled
+  - Below textarea: "✓ Your answer is saved automatically" (green, small)
+    — save draft to localStorage every 5 seconds
+
+Submit button:
+  - Full width, blue, 48px height
+  - "Submit Answer & Get My CRI Score →"
+  - Disabled if word count < 10
+  - On click: trigger AI Evaluation Modal
+
+AI EVALUATION MODAL (full-screen overlay):
+  - Backdrop: dark overlay with blur
+  - Card (centered, 480px wide, rounded-2xl):
+    - Animated AI brain/sparkle icon (CSS animation: rotate + pulse)
+    - Title: "AI is evaluating your answer..."
+    - Progress steps (animate through each with 1.5s delay):
+      Step 1: "Reading your answer..." (checkmark when done)
+      Step 2: "Analyzing technical accuracy..." (checkmark when done)
+      Step 3: "Evaluating communication clarity..."
+      Step 4: "Calculating your CRI parameters..."
+      Step 5: "Generating your final score..."
+    - Linear progress bar (animates from 0 to 100% over ~8 seconds)
+    - Small text: "Powered by Google Gemini AI"
+  - DO NOT show close button during evaluation
+  - On API completion: auto-close + navigate to /dashboard/home
+
+SUBMIT FLOW:
+  1. POST /api/assessments/:id/scenario/submit { answerText }
+  2. Server:
+     a. Saves to scenario_responses table
+     b. Adds job to aiEvalQueue: { type: 'scenario', scenarioResponseId }
+     c. Polls or uses BullMQ job completion event
+     d. When AI job completes:
+        - calculateCRI() using all MCQ + coding + scenario scores
+        - Saves to cri_scores table
+        - Publishes 'assessment.completed' to Kafka
+        - Publishes 'cri.score.updated' to Kafka
+        - Returns { criScore, redirect: '/dashboard/home' }
+  3. Client: modal completes → navigate('/dashboard/home') with success toast
+
+Toast on dashboard: "Your CRI Score is ready! 🎉 Score: 78.4"
+
+RESULT PAGE (client/src/pages/assessment/ResultPage.tsx):
+  - Brief intermediate page while Kafka workers process
+  - Shows: "Assessment Complete! Calculating your CRI score..."
+  - Auto-redirects to dashboard after 2 seconds
+
+API ENDPOINT:
+POST /api/assessments/:id/scenario/submit → enqueue job, poll for completion, return CRI score</pre>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- PHASE 4 -->
+<!-- ═══════════════════════════════════════════════ -->
+<div class="phase-header" id="phase4">
+  <div class="phase-num ph-4">4</div>
+  <div>
+    <h2>Dashboard — Home, CRI, Analytics, Leaderboard</h2>
+    <p>The main product. Users spend most time here. All nested routes.</p>
+  </div>
+</div>
+
+<!-- P4.1 -->
+<div class="prompt-card" id="p4-1">
+  <div class="prompt-card-header">
+    <div>
+      <div class="prompt-id">PROMPT 4.1</div>
+      <div class="prompt-title">Dashboard Shell + Sidebar Navigation</div>
+      <div class="prompt-meta">Layout that wraps all dashboard nested routes. Mobile becomes bottom tab bar.</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <span class="token-badge med">Medium tokens</span>
+      <button class="copy-btn" onclick="copyPrompt('t41')">Copy</button>
+    </div>
+  </div>
+  <div class="prompt-body">
+    <pre id="t41">Build client/src/layouts/DashboardLayout.tsx — the persistent shell for all /dashboard/* routes.
+
+DESKTOP LAYOUT:
+Left Sidebar (240px, fixed height 100vh, sticky):
+  Top section:
+    - App logo + "SkillEvaluate" text (16px semibold)
+    - Collapse button (chevron icon, right-aligned) — collapses to 64px icon-only mode
+
+  Navigation items (with active state):
+    - 🏠 Home → /dashboard/home
+    - 📊 My Analytics → /dashboard/analytics
+    - 🎯 CRI Score → /dashboard/cri
+    - 🏆 Leaderboard → /dashboard/leaderboard
+    - 👥 Top Performers → /dashboard/performance
+
+  Active state:
+    - Blue left border (3px)
+    - Blue text
+    - Light blue background (bg-blue-50 light / bg-blue-950 dark)
+    - Icon filled (vs outlined when inactive)
+
+  Bottom section:
+    - Dark/light mode toggle (sun/moon icon)
+    - Divider
+    - User avatar (32px circle from Supabase Storage) + name + email (truncated)
+    - "Take New Assessment →" button (blue outline)
+
+  Collapsed mode (64px):
+    - Show only icons, centered
+    - Tooltip on hover showing label
+    - Toggle button to expand
+
+  Sidebar bg:
+    Light: #ffffff, border-right: 1px solid #e2e8f0
+    Dark: #1e293b, border-right: 1px solid #334155
+
+Top Bar (64px, sticky):
+  - Left: Breadcrumb (e.g. "Dashboard / Analytics")
+  - Center: Search bar (icon + "Search users, skills..." placeholder)
+    — on focus: expands + shows recent searches
+  - Right: Notification bell (badge with unread count) + User avatar dropdown
+    Dropdown: Profile | Settings | Sign Out
+
+Notification bell:
+  - Fetches from GET /api/notifications (unread count)
+  - Opens slide-in panel from right showing notification list
+  - Mark as read on open
+  - Types: daily_reminder, score_update, achievement, recommendation
+
+Main content area:
+  - Left margin: 240px (or 64px collapsed)
+  - Top margin: 64px (top bar height)
+  - Padding: 32px
+  - Background: light-bg (#f8fafc) / dark-bg (#0f172a)
+  - <Outlet /> renders here
+
+MOBILE LAYOUT (< 768px):
+  - No sidebar
+  - Bottom tab bar (fixed, 56px height):
+    Home | Analytics | CRI | Leaderboard | Profile
+    (5 tabs with icons + labels, active = blue)
+  - Top bar: logo left + notification bell right
+  - Content: full width, 16px padding, bottom padding 72px (above tab bar)
+
+SIDEBAR COLLAPSE ANIMATION:
+  - Framer Motion: animate width from 240 to 64
+  - Labels fade out (opacity 0)
+  - Icons stay visible, centered
+
+API ENDPOINTS (add to server):
+GET /api/notifications — returns user's unread notifications
+PATCH /api/notifications/read-all — marks all as read</pre>
+  </div>
+</div>
+
+<!-- P4.2 -->
+<div class="prompt-card" id="p4-2">
+  <div class="prompt-card-header">
+    <div>
+      <div class="prompt-id">PROMPT 4.2</div>
+      <div class="prompt-title">User Home Dashboard Page</div>
+      <div class="prompt-meta">Metrics, radar chart, history, recommendations. Redis cached.</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <span class="token-badge high">High tokens</span>
+      <button class="copy-btn" onclick="copyPrompt('t42')">Copy</button>
+    </div>
+  </div>
+  <div class="prompt-body">
+    <pre id="t42">Build client/src/pages/dashboard/UserHomePage.tsx (/dashboard/home).
+Use Recharts for all charts. Fetch from GET /api/dashboard/home (Redis cached, 120s TTL).
+
+SECTIONS (top to bottom):
+
+1. WELCOME HEADER:
+   - "Good morning, [Name]! 👋" (dynamic greeting based on time)
+   - Today's date (formatted: "Saturday, April 5, 2025")
+   - Streak badge: "🔥 5 day streak" (if streak > 0) or "Start your streak today"
+   - Right: "Take Assessment →" CTA button (blue)
+
+2. METRIC CARDS ROW (4 cards, equal width):
+   Card component props: { icon, label, value, change, changeType }
+   
+   Card 1: Overall CRI Score
+     - Icon: target/gauge icon
+     - Value: "78.4" (large, 36px, semibold)
+     - Change: "+5.2 from last test" (green if positive, red if negative)
+     - Trend arrow (↑ or ↓)
+   
+   Card 2: Tests Taken
+     - Value: "12"
+     - Change: "+1 this week"
+   
+   Card 3: Current Streak
+     - Value: "🔥 5 days"
+     - Change: "Best: 14 days"
+   
+   Card 4: Leaderboard Rank
+     - Value: "#47"
+     - Change: "↑ 12 positions"
+   
+   Card styling:
+     - White/dark card, 1px border, rounded-xl
+     - Hover: shadow-md, translateY -2px
+     - Animation: number count-up on mount (Framer Motion)
+
+3. TWO-COLUMN ROW:
+   Left (60%): CRI Radar Chart
+     - Recharts RadarChart (hexagonal)
+     - 6 axes: Problem Solving | Applied Execution | Communication | Learning Agility | Attention to Detail | AI Collaboration
+     - Two datasets: current test (blue) + previous test (slate, dashed)
+     - Legend below chart
+     - Animate on mount (Recharts animation)
+   
+   Right (40%): Career Recommendation Card
+     - Title: "Based on your score..."
+     - If CRI >= benchmark: "You're on track for [Career]!" (green)
+     - If CRI < benchmark: "Consider exploring [Alternative Career]" (amber)
+     - Show top 2 alternative careers with CRI gap
+     - "Explore alternatives →" link to /dashboard/cri
+
+4. RECENT TEST HISTORY:
+   Table: Date | Career | Skills | CRI Score | Change | Actions
+   - Last 5 assessments
+   - Color-coded CRI: green > 70, amber 50-70, red < 50
+   - "View Details" button opens modal or links to /dashboard/cri
+   - "Retake" button → /assessment/career
+   - Empty state: "No assessments yet. Take your first test →" with illustration
+
+5. QUICK INSIGHTS ROW (3 small cards):
+   - Strongest skill (green badge)
+   - Weakest skill (needs improvement, amber badge)
+   - Next milestone: "Reach 85 CRI to unlock Senior badge"
+
+6. "TAKE NEXT ASSESSMENT" CTA BANNER:
+   - Full-width banner at bottom
+   - Dark blue gradient background
+   - "Ready for your next assessment?"
+   - "Start Now →" button (white)
+   - Shows days since last test: "Last tested 3 days ago"
+
+LOADING STATES:
+- All sections use skeleton loaders (shadcn/ui Skeleton)
+- Stagger skeleton appearance: 50ms delay between each section
+
+API: GET /api/dashboard/home
+Returns: { profile, criScores(last5), latestCRI, leaderboardRank, streak, recommendations }
+Server caches this per userId in Redis (TTL: 120s)</pre>
+  </div>
+</div>
+
+<!-- P4.3 -->
+<div class="prompt-card" id="p4-3">
+  <div class="prompt-card-header">
+    <div>
+      <div class="prompt-id">PROMPT 4.3</div>
+      <div class="prompt-title">CRI Detail Page</div>
+      <div class="prompt-meta">Deep dive into CRI parameters, skill scores, career comparison.</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <span class="token-badge high">High tokens</span>
+      <button class="copy-btn" onclick="copyPrompt('t43')">Copy</button>
+    </div>
+  </div>
+  <div class="prompt-body">
+    <pre id="t43">Build client/src/pages/dashboard/CRIDetailPage.tsx (/dashboard/cri).
+Use Recharts. Fetch from GET /api/cri/me (user's CRI history).
+
+SECTIONS:
+
+1. PAGE HEADER:
+   - Title: "Career Readiness Index"
+   - Subtitle: "Last updated: [date/time]"
+   - Right: "Export PDF" button (generates PDF via html2canvas + jsPDF)
+   - Filter: "Latest" | "This Month" | "All Time" (pill tabs)
+
+2. SCORE SUMMARY ROW (3 cards):
+   
+   Card 1: Raw CRI Score
+     - Circular SVG progress ring (animated, 120px diameter)
+     - Score in center (large, bold): "78.4"
+     - Ring color: green > 70, amber 50-70, red < 50
+     - Label below: "Overall CRI"
+   
+   Card 2: Confidence Level
+     - Badge: HIGH (green) | MEDIUM (amber) | LOW (red)
+     - Explanation: "Based on answer consistency and time patterns"
+     - Progress bar showing confidence %
+   
+   Card 3: Assessment Integrity
+     - Score out of 100
+     - Info tooltip: "Measures answer time consistency, flagged questions, and behavior patterns"
+     - Icon: shield with checkmark
+
+3. CRI PARAMETERS (6 cards, 2x3 grid):
+   For each parameter: { name, score, description, color }
+   
+   Parameters:
+   - Problem Solving: ability to break down complex problems
+   - Applied Execution: translating knowledge to working solutions
+   - Communication: clarity in explaining technical concepts
+   - Learning Agility: adapting to new concepts quickly
+   - Attention to Detail: accuracy in solutions
+   - AI Collaboration: using AI tools effectively
+   
+   Each card:
+     - Parameter name + icon
+     - Score (large): "82/100"
+     - Horizontal progress bar (animated on mount)
+     - Color: green > 70, amber 40-70, red < 40
+     - 1-line description (12px, slate)
+     - Trend vs last assessment (↑ +5 or ↓ -3)
+
+4. CAREER COMPARISON BAR CHART:
+   - Recharts BarChart
+   - X-axis: career names (current + top 3 alternatives)
+   - Two bars per career: User's score (blue) + Career benchmark (slate dashed)
+   - Tooltip showing gap/surplus
+   - Title: "How you compare to career benchmarks"
+
+5. SKILL-WISE CRI:
+   - Recharts HorizontalBarChart
+   - Each skill as a row: skill name | colored bar | score value
+   - Sorted by score descending
+   - Color-coded by score (green/amber/red)
+   - Title: "Your score by skill"
+
+6. CRI HISTORY LINE CHART:
+   - Recharts LineChart with smooth curve
+   - X-axis: test dates
+   - Y-axis: CRI score (0-100)
+   - Filter: Week | Month | Year (pill tabs)
+   - Tooltip showing date + score + career
+   - Reference line: career benchmark (dashed)
+   - Animate on mount and filter change
+
+API ENDPOINTS:
+GET /api/cri/me → user's complete CRI data (all tests, parameters, history)
+GET /api/cri/me/history?range=month → filtered history for chart</pre>
+  </div>
+</div>
+
+<!-- P4.4 -->
+<div class="prompt-card" id="p4-4">
+  <div class="prompt-card-header">
+    <div>
+      <div class="prompt-id">PROMPT 4.4</div>
+      <div class="prompt-title">Analytics Page</div>
+      <div class="prompt-meta">Performance over time, skill breakdown, difficulty heatmap.</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <span class="token-badge med">Medium tokens</span>
+      <button class="copy-btn" onclick="copyPrompt('t44')">Copy</button>
+    </div>
+  </div>
+  <div class="prompt-body">
+    <pre id="t44">Build client/src/pages/dashboard/AnalyticsPage.tsx (/dashboard/analytics).
+
+FILTER BAR (sticky below top bar):
+  Date range tabs: Day | Week | Month | Year
+  On change: re-fetch data and animate charts
+
+CHARTS (all Recharts, all animate on mount and filter change):
+
+1. PERFORMANCE TREND (LineChart, full width):
+   - CRI score over time for selected period
+   - Two lines: Overall CRI (blue) + Career Benchmark (slate dashed)
+   - Area fill under CRI line (blue, 10% opacity)
+   - Dots on each data point, tooltip on hover
+   - Empty state if < 2 data points: "Take more assessments to see your trend"
+
+2. SKILLS BREAKDOWN (BarChart, left 60%):
+   - Each skill as a bar, grouped by selected period
+   - Color: green > 70, amber 50-70, red < 50
+   - Tooltip: skill name + score + number of questions answered
+   - Sort: best to worst
+
+3. TIME SPENT (BarChart, right 40%):
+   - Minutes spent per assessment session
+   - Hover tooltip: date + duration + career
+
+4. QUESTION ACCURACY (PieChart / DonutChart):
+   - Segments: Correct (green), Incorrect (red), Skipped (slate)
+   - Center label: total questions attempted
+   - Legend below
+
+5. DIFFICULTY HEATMAP (custom component):
+   - Grid: rows = skills, columns = difficulty (Easy | Medium | Hard)
+   - Each cell: accuracy % shown as background color (green gradient)
+   - 0% = red, 50% = amber, 100% = green
+   - Tooltip: "8/10 correct (80%)"
+   - Title: "Accuracy by skill × difficulty"
+
+6. INSIGHTS PANEL (below charts):
+   Auto-generated text insights based on data:
+   - "Your strongest skill this month: React (87%)"
+   - "Most improved: TypeScript (+12 pts)"  
+   - "Needs attention: CSS (43%) — below average"
+
+EXPORT BUTTON: "Download Report" → html2canvas + jsPDF
+  Captures visible charts + summary stats into a PDF report
+
+API: GET /api/analytics/me?range=month
+Returns: { trend[], skillBreakdown[], timeSpent[], accuracy, heatmap[][] }</pre>
+  </div>
+</div>
+
+<!-- P4.5 -->
+<div class="prompt-card" id="p4-5">
+  <div class="prompt-card-header">
+    <div>
+      <div class="prompt-id">PROMPT 4.5</div>
+      <div class="prompt-title">Leaderboard + Top Performance Pages</div>
+      <div class="prompt-meta">Top 100 + Top 10 ranking. Podium for top 3. Kafka-updated in real-time.</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <span class="token-badge med">Medium tokens</span>
+      <button class="copy-btn" onclick="copyPrompt('t45')">Copy</button>
+    </div>
+  </div>
+  <div class="prompt-body">
+    <pre id="t45">Build two pages: LeaderboardPage + TopPerformancePage.
+
+PAGE 1: client/src/pages/dashboard/LeaderboardPage.tsx (/dashboard/leaderboard)
+
+FILTER ROW:
+  - View toggle: "Top 100" | "Top 10" (pill toggle)
+  - Period filter: Daily | Weekly | Monthly | Yearly (tabs)
+  - Career filter: dropdown (All Careers | Frontend | Backend | ...)
+  - Search: "Search by name..."
+
+CURRENT USER HIGHLIGHT:
+  - If current user is in top 100: their row is pinned and highlighted (blue bg)
+  - Shows their rank even if scrolled past
+
+LEADERBOARD TABLE/CARDS:
+  Desktop: Table layout
+  Columns: Rank | User | Career | CRI Score | Change | Trend
+
+  Rank badges:
+    #1: gold trophy icon + gold text
+    #2: silver medal icon + silver text
+    #3: bronze medal icon + bronze text
+    4-100: number, gray text
+
+  User cell:
+    - Avatar (32px circle from Supabase Storage or initials)
+    - Name (semibold)
+    - "You" badge if current user
+
+  CRI Score: large, bold, color-coded
+
+  Change column: +12 ↑ (green) or -5 ↓ (red) vs previous period
+
+  "View Profile" button → opens user profile modal (limited info)
+
+  Mobile: Card list instead of table
+    Each card: rank badge + avatar + name + CRI score + trend arrow
+
+PAGINATION: "Load more" button (25 per page) or infinite scroll
+
+PAGE 2: client/src/pages/dashboard/TopPerformancePage.tsx (/dashboard/performance)
+Public page — visible to everyone (no auth required to view)
+
+PODIUM SECTION:
+  - Visual podium (CSS) for top 3:
+    - Center (tallest): #1 — gold badge, name, CRI score, avatar
+    - Left: #2 — silver
+    - Right: #3 — bronze
+  - Animate in on load (scale up from 0, Framer Motion)
+
+TOP 10 CARDS BELOW PODIUM:
+  - 4-10 shown as horizontal cards
+  - Each: rank number + avatar + name + career badge + CRI score + skill chips (top 3 skills)
+  - Hover: lift effect
+
+PERIOD SELECTOR at top:
+  This week | This month | All time
+
+API ENDPOINTS:
+GET /api/leaderboard?period=monthly&limit=100&career=all → from leaderboard_cache table
+  Redis cached (TTL: 60s — updated by Kafka consumer on assessment.completed)
+GET /api/leaderboard/top10?period=monthly → for podium section
+
+NOTE: leaderboard_cache is populated by leaderboardWorker when Kafka receives assessment.completed event.
+Data is always slightly delayed (< 60s) which is fine for this use case.</pre>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- PHASE 5 -->
+<!-- ═══════════════════════════════════════════════ -->
+<div class="phase-header" id="phase5">
+  <div class="phase-num ph-5">5</div>
+  <div>
+    <h2>Admin Panel</h2>
+    <p>Separate layout, role-protected. View users, CRI data, search.</p>
+  </div>
+</div>
+
+<!-- P5.1 -->
+<div class="prompt-card" id="p5-1">
+  <div class="prompt-card-header">
+    <div>
+      <div class="prompt-id">PROMPT 5.1</div>
+      <div class="prompt-title">Admin Dashboard</div>
+      <div class="prompt-meta">User management, CRI overview, search, assessment activity.</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <span class="token-badge med">Medium tokens</span>
+      <button class="copy-btn" onclick="copyPrompt('t51')">Copy</button>
+    </div>
+  </div>
+  <div class="prompt-body">
+    <pre id="t51">Build the Admin Panel at /admin/dashboard with its own layout (separate from user dashboard).
+
+ADMIN LAYOUT (client/src/layouts/AdminLayout.tsx):
+  Sidebar (same structure as dashboard but different nav):
+    - 🏠 Overview → /admin/dashboard
+    - 👥 Users → /admin/users
+    - 📝 Assessments → /admin/assessments
+    - ❓ Questions → /admin/questions
+    - 📊 CRI Reports → /admin/reports
+    - ⚙️ Settings → /admin/settings
+  Top bar: "Admin Portal" badge (red) + admin name + logout
+
+ADMIN HOME PAGE (/admin/dashboard):
+
+1. STATS ROW (4 cards):
+   - Total Users: number + sparkline
+   - Active Today: (users who took test today)
+   - Assessments Taken: total all-time + today's count
+   - Average CRI Score: across all users
+
+2. RECENT USERS TABLE:
+   Columns: Name | Email | Career | CRI Score | Last Active | Actions
+   - Search bar: real-time search by name or email
+   - Filter: by career dropdown
+   - Pagination: 20 per page
+   - Actions per row:
+     - "View" → opens user detail modal
+       Shows: all CRI scores, assessment history, limited personal info
+     - "Block/Unblock" toggle (sets is_active flag on profile)
+   - Sort: by CRI score, last active, name
+   - Export: "Export CSV" button (downloads table data)
+
+3. CRI DISTRIBUTION CHART (Recharts HistogramChart):
+   - X-axis: CRI score ranges (0-20, 20-40, 40-60, 60-80, 80-100)
+   - Y-axis: number of users in each range
+   - Color: gradient from red → amber → green
+   - Title: "CRI Score Distribution"
+
+4. ASSESSMENT ACTIVITY (Recharts LineChart):
+   - X-axis: last 30 days
+   - Y-axis: number of assessments completed per day
+   - Shows peak usage days
+   - Filter: by career
+
+5. QUESTION BANK MANAGEMENT (simple table at bottom):
+   - Shows count per career + skill
+   - "Add Questions" button → navigate to /admin/questions
+
+ALL ADMIN ROUTES PROTECTED:
+  - Middleware: server/src/middleware/adminAuth.ts
+  - Verifies profile.role === 'admin' on every /api/admin/* request
+  - 403 if not admin
+
+API ENDPOINTS:
+GET /api/admin/stats → platform-wide statistics
+GET /api/admin/users?search=&career=&page=1 → paginated user list with search
+GET /api/admin/users/:id → detailed user profile for modal
+PATCH /api/admin/users/:id/block → toggle user block status
+GET /api/admin/cri-distribution → score histogram data
+GET /api/admin/activity?days=30 → daily assessment counts</pre>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- PHASE 6 -->
+<!-- ═══════════════════════════════════════════════ -->
+<div class="phase-header" id="phase6">
+  <div class="phase-num ph-6">6</div>
+  <div>
+    <h2>Polish — Theme, Mobile, Animations, Performance</h2>
+    <p>Run these last. Don't skip them — this is what separates a good app from a great one.</p>
+  </div>
+</div>
+
+<!-- P6.1 -->
+<div class="prompt-card" id="p6-1">
+  <div class="prompt-card-header">
+    <div>
+      <div class="prompt-id">PROMPT 6.1</div>
+      <div class="prompt-title">Dark/Light Mode System</div>
+      <div class="prompt-meta">ThemeProvider, localStorage persistence, Monaco sync, chart theme sync.</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <span class="token-badge">Low tokens</span>
+      <button class="copy-btn" onclick="copyPrompt('t61')">Copy</button>
+    </div>
+  </div>
+  <div class="prompt-body">
+    <pre id="t61">Implement a complete, consistent dark/light mode system across the entire app.
+
+FILE: client/src/contexts/ThemeContext.tsx
+- ThemeProvider wraps entire app in main.tsx
+- State: theme: 'dark' | 'light' | 'system'
+- On mount: read from localStorage, fallback to system preference (matchMedia)
+- Apply: add/remove 'dark' class on <html> element (Tailwind dark mode strategy: 'class')
+- Persist: save to localStorage on every change
+- Export: useTheme() hook returning { theme, setTheme, isDark }
+
+TOGGLE COMPONENT: client/src/components/ThemeToggle.tsx
+- Sun icon (light mode) / Moon icon (dark mode) / Monitor icon (system)
+- Smooth icon swap animation (Framer Motion rotate + scale)
+- Used in: Navbar, Dashboard sidebar, Admin sidebar
+
+TAILWIND CONFIG:
+  darkMode: 'class' (must be set for class-based dark mode)
+  
+Audit every page built so far and ensure ALL of these are correct:
+
+BACKGROUNDS:
+  Light: bg-white, bg-slate-50, bg-gray-100
+  Dark: dark:bg-slate-900, dark:bg-slate-800, dark:bg-slate-700
+
+TEXT:
+  Light: text-slate-900, text-slate-700, text-slate-500
+  Dark: dark:text-slate-100, dark:text-slate-300, dark:text-slate-400
+
+BORDERS:
+  Light: border-slate-200, border-slate-300
+  Dark: dark:border-slate-700, dark:border-slate-600
+
+CARDS:
+  Light: bg-white border border-slate-200 shadow-sm
+  Dark: dark:bg-slate-800 dark:border-slate-700
+
+INPUTS:
+  Light: bg-white border-slate-300 text-slate-900
+  Dark: dark:bg-slate-800 dark:border-slate-600 dark:text-slate-100
+
+MONACO EDITOR:
+  - Sync with isDark: theme={isDark ? 'vs-dark' : 'light'}
+  - Re-render editor when theme changes
+
+RECHARTS:
+  - Pass isDark as prop to all chart components
+  - In dark mode: grid lines use stroke="#334155", labels use fill="#94a3b8"
+  - Tooltips: dark:bg-slate-800 dark:border-slate-700
+
+GSAP + FRAMER MOTION:
+  - No hard-coded colors in animations
+  - Use CSS variables for animated colors
+
+TEST BOTH MODES:
+  Manually verify every page in both modes. Check for:
+  - White text on white bg (invisible)
+  - Dark text on dark bg (invisible)
+  - Low contrast elements
+  - Hard-coded hex colors that don't adapt</pre>
+  </div>
+</div>
+
+<!-- P6.2 -->
+<div class="prompt-card" id="p6-2">
+  <div class="prompt-card-header">
+    <div>
+      <div class="prompt-id">PROMPT 6.2</div>
+      <div class="prompt-title">Mobile Responsive Pass</div>
+      <div class="prompt-meta">375px first. Every page. Bottom tab bar on mobile dashboard.</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <span class="token-badge">Low tokens</span>
+      <button class="copy-btn" onclick="copyPrompt('t62')">Copy</button>
+    </div>
+  </div>
+  <div class="prompt-body">
+    <pre id="t62">Make every page fully responsive. Test at 375px (iPhone SE), 768px (tablet), 1280px (desktop).
+
+BREAKPOINT STRATEGY (Tailwind):
+  sm: 640px — not used much
+  md: 768px — tablet changes
+  lg: 1024px — desktop layout starts
+  xl: 1280px — wide desktop
+
+PAGE-BY-PAGE MOBILE FIXES:
+
+LANDING PAGE (375px):
+  - Stack hero text: font-size 36px (not 64px)
+  - Hide decorative grid/floating cards
+  - CTA buttons: full width, stacked vertically
+  - Feature grid: 1 column
+  - CRI parameters: full width bars
+  - Nav: hamburger → slide-down drawer (Framer Motion)
+  - Footer: stack links vertically
+
+LOGIN/SIGNUP (375px):
+  - Remove split layout (left panel hidden on mobile)
+  - Form takes full screen, centered with 24px padding
+  - Logo at top of form
+  - Submit button: full width
+
+CAREER SELECT (375px):
+  - 1-column grid (was 3-col desktop)
+  - Career cards: 100% width, less padding
+  - Bottom bar: sticky, full width
+
+SKILL SELECT (375px):
+  - Chips: smaller font, tighter spacing
+  - "Select All" above chips
+
+MCQ PAGE (375px):
+  - NO sidebar (hide completely)
+  - Top bar: skill name + timer inline (compressed)
+  - Question dots: horizontal scroll row below question
+  - Options: full width, 44px min-height (touch targets)
+  - Bottom: swipe left/right gesture (react-swipeable)
+
+CODING IDE (375px):
+  - Bottom tabs: "Problem" | "Code" | "Results"
+  - Show one panel at a time
+  - Monaco: height 280px, font 13px
+  - Submit button: sticky bottom bar
+
+SCENARIO PAGE (375px):
+  - Timer inline in header
+  - Textarea: min-height 160px
+  - Submit button: full width, sticky bottom
+
+DASHBOARD LAYOUT (< 768px):
+  - Remove sidebar completely
+  - Add bottom tab bar: 5 tabs, 56px height, safe-area-inset-bottom padding
+  - Top bar: logo + notification bell only
+  - Content: full width, 16px horizontal padding
+
+USER HOME (375px):
+  - Metric cards: 2x2 grid (was 4-column row)
+  - Radar chart: 280px width
+  - History table: horizontal scroll or card list
+  - Recommendation: full width card
+
+CRI PAGE (375px):
+  - Score summary: stack vertically (was 3-column row)
+  - Parameters: full width progress bars (was 2x3 grid)
+  - Charts: full width, 250px height
+  - Filter tabs: smaller text, scrollable
+
+ANALYTICS PAGE (375px):
+  - Filter bar: scrollable pill row
+  - Charts: full width, 220px height
+  - Heatmap: horizontal scroll if too wide
+
+LEADERBOARD (375px):
+  - Table → card list format
+  - Each card: rank badge + avatar + name/career stacked + CRI score
+  - Search bar: full width
+
+GENERAL RULES:
+  - All touch targets minimum 44x44px
+  - Font sizes: minimum 14px body, 12px labels
+  - No horizontal scroll on any page (check with overflow-x: hidden on body)
+  - Bottom safe area: padding-bottom: env(safe-area-inset-bottom) on fixed bars
+  - Tap highlight: -webkit-tap-highlight-color: transparent on interactive elements
+
+TEST CHECKLIST:
+  Open Chrome DevTools → Device toolbar → iPhone SE (375x667)
+  Scroll every page top to bottom
+  Tap every interactive element
+  Test form submission
+  Test dark mode on mobile</pre>
+  </div>
+</div>
+
+<!-- P6.3 -->
+<div class="prompt-card" id="p6-3">
+  <div class="prompt-card-header">
+    <div>
+      <div class="prompt-id">PROMPT 6.3</div>
+      <div class="prompt-title">Animations, Performance + SEO</div>
+      <div class="prompt-meta">Final polish. Micro-interactions, lazy loading, meta tags, Sentry.</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <span class="token-badge">Low tokens</span>
+      <button class="copy-btn" onclick="copyPrompt('t63')">Copy</button>
+    </div>
+  </div>
+  <div class="prompt-body">
+    <pre id="t63">Final polish pass: animations, performance optimization, SEO, and Sentry error boundaries.
+
+1. ANIMATIONS (Framer Motion — keep subtle and purposeful):
+
+Page transitions:
+  Wrap all <Route> components with:
+  <motion.div initial={{opacity:0, y:8}} animate={{opacity:1, y:0}} transition={{duration:0.2}}>
+
+Dashboard metric cards: count-up animation on mount
+  Use: react-countup or manual setInterval incrementing from 0 to value over 800ms
+
+Micro-interactions:
+  - All buttons: whileTap={{ scale: 0.97 }} (Framer Motion)
+  - Cards: whileHover={{ y: -2 }} transition={{ type: 'spring', stiffness: 400 }}
+  - Sidebar items: hover background slides in from left
+  - MCQ option selection: scale 0.98 → 1.0 spring bounce
+  - Notification bell: wiggle animation when new notification arrives
+  - CRI radar chart: animate from center outward on mount
+
+Scroll animations (Framer Motion whileInView):
+  Landing page sections fade + slide up as they enter viewport
+  stagger: 0.1s delay between items in a group
+
+Loading skeletons (shadcn/ui Skeleton):
+  Every data-fetch area shows skeleton before data arrives
+  Skeleton should match the shape of the actual content
+
+Toasts (sonner or shadcn/ui Toast):
+  Success: green, top-right, auto-dismiss 3s
+  Error: red, top-right, auto-dismiss 5s
+  Info: blue, top-right
+  Use for: assessment submitted, AI evaluation complete, leaderboard updated
+
+2. PERFORMANCE:
+
+Code splitting (Vite + React.lazy):
+  All dashboard routes → lazy loaded
+  Monaco Editor → lazy loaded (it's 2MB!)
+  ReactFlow → lazy loaded
+  Example:
+    const CodingIDEPage = lazy(() => import('./pages/assessment/CodingIDEPage'))
+  Wrap with <Suspense fallback={<PageSkeleton />}>
+
+Image optimization:
+  All images: use loading="lazy"
+  Avatars from Supabase Storage: add ?width=64&height=64 transform param
+  Use WebP format where possible
+
+Bundle analysis:
+  Add: vite-bundle-analyzer to check bundle sizes
+  Target: < 500KB initial bundle (Monaco is separate chunk)
+
+3. SEO (public pages only):
+
+Add react-helmet-async to client/
+
+Landing page meta tags:
+  <title>SkillEvaluate — AI-Powered Career Readiness Assessment</title>
+  <meta name="description" content="Get your Career Readiness Index (CRI) score. AI-evaluated technical assessments for developers." />
+  <meta property="og:title" content="SkillEvaluate CRI Platform" />
+  <meta property="og:description" content="Know exactly where you stand in your tech career." />
+  <meta property="og:type" content="website" />
+  <link rel="canonical" href="https://skillevaluate.vercel.app" />
+
+Add public/robots.txt:
+  User-agent: *
+  Allow: /
+  Disallow: /dashboard/
+  Disallow: /assessment/
+  Disallow: /admin/
+
+Add public/sitemap.xml with landing page + leaderboard URLs
+
+4. ERROR BOUNDARIES:
+
+Create client/src/components/ErrorBoundary.tsx:
+  Catches React render errors, shows friendly error card
+  Reports to Sentry: Sentry.captureException(error)
+
+Wrap: <ErrorBoundary> around <RouterProvider> in main.tsx
+Also wrap each dashboard page in its own ErrorBoundary
+
+5. KEEP-ALIVE FINAL CHECK:
+
+Add to server/src/index.ts:
+  On server start: log to Sentry that server is up
+  Health check: GET /api/health → { status: 'ok', ts, uptime, memoryMB }
+
+Add cron-job.org setup note to README:
+  URL: https://your-app.onrender.com/api/health
+  Frequency: every 10 minutes
+  This prevents Render free tier from sleeping
+
+6. FINAL DEPLOYMENT CHECKLIST:
+
+Client (Vercel):
+  - Set all VITE_* env vars in Vercel dashboard
+  - Build command: cd client && npm run build
+  - Output dir: client/dist
+  - Enable: automatic HTTPS, analytics (free)
+
+Server (Render):
+  - Set all server env vars in Render dashboard
+  - Build command: cd server && npm run build
+  - Start command: node dist/index.js
+  - Health check path: /api/health
+  - Add all environment variables
+
+GitHub Actions (.github/workflows/ci.yml):
+  on: [push, pull_request]
+  jobs:
+    lint-and-build:
+      - npm ci in both client/ and server/
+      - npm run lint
+      - npm run build
+      - npm run test</pre>
+  </div>
+</div>
+
+<hr>
+
+<!-- SUMMARY TABLE -->
+<h2 style="font-size:18px;font-weight:600;margin-bottom:16px;color:var(--text)">Execution Order Summary</h2>
+<table class="summary-table">
+  <thead>
+    <tr>
+      <th>Prompt</th>
+      <th>Task</th>
+      <th>Tokens</th>
+      <th>Commit after?</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>0.1</code></td><td>Monorepo scaffold + design system</td><td><span class="badge badge-green">Low</span></td><td>Yes — foundation commit</td></tr>
+    <tr><td><code>0.2</code></td><td>Supabase schema + RLS + triggers</td><td><span class="badge badge-green">Low</span></td><td>Yes — run migration first</td></tr>
+    <tr><td><code>0.3</code></td><td>Redis + BullMQ + Kafka setup</td><td><span class="badge badge-green">Low</span></td><td>Yes — test queues before continuing</td></tr>
+    <tr><td><code>0.4</code></td><td>AI service (Gemini + Groq)</td><td><span class="badge badge-amber">Medium</span></td><td>Yes — test AI eval manually</td></tr>
+    <tr><td><code>1.1</code></td><td>Career + skill seed data</td><td><span class="badge badge-amber">Medium</span></td><td>Yes — run seed script</td></tr>
+    <tr><td><code>1.2</code></td><td>MCQ question bank (50 questions)</td><td><span class="badge badge-amber">Medium</span></td><td>Yes — run seed script</td></tr>
+    <tr><td><code>1.3</code></td><td>Coding + scenario questions</td><td><span class="badge badge-amber">Medium</span></td><td>Yes — run seed script</td></tr>
+    <tr><td><code>1.4</code></td><td>RAG + pgvector embeddings</td><td><span class="badge badge-green">Low</span></td><td>Yes — run embed script</td></tr>
+    <tr><td><code>2.1</code></td><td>Landing page (animated)</td><td><span class="badge badge-red">High</span></td><td>Yes — check mobile</td></tr>
+    <tr><td><code>2.2</code></td><td>Login / Signup / Admin login</td><td><span class="badge badge-amber">Medium</span></td><td>Yes — test auth flow end-to-end</td></tr>
+    <tr><td><code>3.1</code></td><td>Career + skill select pages</td><td><span class="badge badge-amber">Medium</span></td><td>Yes</td></tr>
+    <tr><td><code>3.2</code></td><td>MCQ assessment page</td><td><span class="badge badge-red">High</span></td><td>Yes — test full MCQ flow</td></tr>
+    <tr><td><code>3.3</code></td><td>Coding IDE (Monaco)</td><td><span class="badge badge-red">High</span></td><td>Yes — test run + submit</td></tr>
+    <tr><td><code>3.4</code></td><td>Scenario page + AI modal</td><td><span class="badge badge-amber">Medium</span></td><td>Yes — test full assessment end-to-end</td></tr>
+    <tr><td><code>4.1</code></td><td>Dashboard shell + navigation</td><td><span class="badge badge-amber">Medium</span></td><td>Yes</td></tr>
+    <tr><td><code>4.2</code></td><td>User home dashboard</td><td><span class="badge badge-red">High</span></td><td>Yes</td></tr>
+    <tr><td><code>4.3</code></td><td>CRI detail page</td><td><span class="badge badge-red">High</span></td><td>Yes</td></tr>
+    <tr><td><code>4.4</code></td><td>Analytics page</td><td><span class="badge badge-amber">Medium</span></td><td>Yes</td></tr>
+    <tr><td><code>4.5</code></td><td>Leaderboard + top performance</td><td><span class="badge badge-amber">Medium</span></td><td>Yes</td></tr>
+    <tr><td><code>5.1</code></td><td>Admin dashboard</td><td><span class="badge badge-amber">Medium</span></td><td>Yes</td></tr>
+    <tr><td><code>6.1</code></td><td>Dark/light mode system</td><td><span class="badge badge-green">Low</span></td><td>Yes</td></tr>
+    <tr><td><code>6.2</code></td><td>Mobile responsive pass</td><td><span class="badge badge-green">Low</span></td><td>Yes</td></tr>
+    <tr><td><code>6.3</code></td><td>Animations + performance + SEO</td><td><span class="badge badge-green">Low</span></td><td>Yes — final commit before deploy</td></tr>
+  </tbody>
+</table>
+
+<div style="margin-top:24px;padding:16px 20px;background:#0a2818;border:1px solid #166534;border-radius:10px;font-size:13px;color:#86efac;">
+  <strong style="display:block;margin-bottom:8px;color:#4ade80;">Golden rules for using these in Kiro:</strong>
+  1. Run exactly ONE prompt per Kiro session. Never combine two prompts.<br>
+  2. After each prompt: commit to GitHub with a clear message (e.g. "feat: add MCQ page").<br>
+  3. If Kiro stops mid-way: say "Continue from where you left off" — do not restart.<br>
+  4. Phase 0 prompts must all complete before ANY Phase 1 prompt starts.<br>
+  5. Test the happy path end-to-end after completing Phase 3 before moving to Phase 4.<br>
+  6. For Low-token prompts: you can sometimes combine two in one session if they're in the same file.<br>
+  7. Never skip Phase 6 — dark mode bugs and mobile layout issues are caught there.
+</div>
+
+</main>
+</div>
+
+<script>
+function copyPrompt(id) {
+  const el = document.getElementById(id)
+  if (!el) return
+  navigator.clipboard.writeText(el.textContent.trim()).then(() => {
+    const btns = document.querySelectorAll('.copy-btn')
+    btns.forEach(b => {
+      if (b.getAttribute('onclick') === `copyPrompt('${id}')`) {
+        b.textContent = 'Copied!'
+        setTimeout(() => b.textContent = 'Copy', 2000)
+      }
+    })
+  })
+}
+</script>
+</body>
+</html>

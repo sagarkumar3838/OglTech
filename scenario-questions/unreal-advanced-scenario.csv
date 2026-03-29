@@ -1,0 +1,2 @@
+title,scenario_text,difficulty,skill_name,ai_grading_rubric
+Network Replication Logic,In an Unreal multiplayer game, only the 'Host' can see the player health update, while the 'Clients' see 100% health constant. Identify the property setting needed to synchronize the variable across the network.,"advanced","unreal","{""requires_mentioning"": [""Replication (Replicated attribute)"", ""OnRep functions"", ""IsServer check""], ""bonus_points"": ""Reliable RPCs"", ""deduct_points_if"": [""Suggesting only local variable updates""]}"

@@ -1,0 +1,2 @@
+title,scenario_text,difficulty,skill_name,ai_grading_rubric
+Global State Management,Your app has a user profile that needs to be accessed by 20 different widgets at different levels of the tree. Explain why 'Provider' or 'Riverpod' is better than passing the user object through 20 constructors.,"advanced","flutter","{""requires_mentioning"": [""Prop Drilling"", ""InheritedWidget"", ""Provider / Riverpod""], ""bonus_points"": ""Consumer widget"", ""deduct_points_if"": [""Suggesting using global static variables (bad for testing/UI update)""]}"

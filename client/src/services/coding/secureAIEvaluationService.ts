@@ -1,4 +1,4 @@
-import { supabase } from '@/lib/supabase';
+import { supabase } from '../../config/supabase';
 
 // Types and interfaces
 interface SecurityValidationResult {

@@ -1,0 +1,2 @@
+title,scenario_text,difficulty,skill_name,ai_grading_rubric
+Actor Isolation for Thread Safety,You have a 'UserManager' class that is accessed by multiple threads to update user scores. This is causing intermittent data corruption and crashes in SwiftUI. Explain how to use Swift 'Actors' to solve this issue.,"advanced","swift","{""requires_mentioning"": [""Actor keyword"", ""Thread Safety / Isolation"", ""Async/Await await call""], ""bonus_points"": ""@MainActor"", ""deduct_points_if"": [""Suggesting NSLock as the primary modern solution""]}"

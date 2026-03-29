@@ -1,0 +1,2 @@
+title,scenario_text,difficulty,skill_name,ai_grading_rubric
+Database Selection for Feed,You are designing a simple 'Follower Feed' for 100 users. Each user posts 1 text update per day. Should you use a complex Graph DB, or is a simple Relational Database (PostgreSQL) sufficient? Justify based on simplicity.,"beginner","system-design","{""requires_mentioning"": [""Relational Schema (JOINs)"", ""Low Scale requirements"", ""Data Consistency""], ""bonus_points"": ""Indexing"", ""deduct_points_if"": [""Suggesting a complex distributed system for 100 users""]}"

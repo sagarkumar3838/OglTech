@@ -17,7 +17,7 @@ import {
   Target
 } from 'lucide-react';
 import { TechIcon } from '@/utils/techIcons';
-import { supabase } from '@/lib/supabase';
+import { supabase } from '@/config/supabase';
 
 interface CodingProblem {
   id: string;
@@ -95,11 +95,8 @@ const CodingProblemsList: React.FC = () => {
 
       setProblems(problemsWithProgress);
 
-      const uniqueCategories = [...new Set(problemsData.map(p => p.category).filter(Boolean))];
-      const uniqueLanguages = [...new Set(problemsData.map(p => p.programming_language).filter(Boolean))];
-      
-      setCategories(uniqueCategories);
-      setLanguages(uniqueLanguages);
+      setCategories([...new Set(problemsData.map(p => p.category).filter(Boolean))] as string[]);
+      setLanguages([...new Set(problemsData.map(p => p.programming_language).filter(Boolean))] as string[]);
 
     } catch (error) {
       console.error('Error loading problems:', error);

@@ -121,7 +121,50 @@ class CsvImportService {
     return result.map(val => val.replace(/"/g, ''));
   }
 
-  // Import CSV questions to database
+  /**
+   * Import MCQ CSV questions to database
+   */
+  async importMcqQuestions(csvData: any[]): Promise<{ success: number; errors: string[] }> {
+    try {
+      const errors: string[] = [];
+      let successCount = 0;
+
+      for (let i = 0; i < csvData.length; i++) {
+        const row = csvData[i];
+        
+        try {
+          const { error } = await supabase
+            .from('ai_eval_mcq_questions')
+            .insert({
+              question_text: row.question,
+              option_a: row.option_a,
+              option_b: row.option_b,
+              option_c: row.option_c,
+              option_d: row.option_d,
+              correct_answer: row.correct_answer,
+              difficulty: row.level.toLowerCase(),
+              category: row.skill,
+              explanation: row.explanation
+            });
+
+          if (error) {
+            errors.push(`Row ${i + 2}: ${error.message}`);
+          } else {
+            successCount++;
+          }
+        } catch (error) {
+          errors.push(`Row ${i + 2}: ${error instanceof Error ? error.message : 'Unknown error'}`);
+        }
+      }
+
+      return { success: successCount, errors };
+    } catch (error) {
+      console.error('Error importing MCQs:', error);
+      throw error;
+    }
+  }
+
+  // Import CSV questions to database (Coding)
   async importCsvQuestions(csvData: any[], filename: string): Promise<{ success: number; errors: string[] }> {
     try {
       const { data: { user } } = await supabase.auth.getUser();
@@ -199,8 +242,20 @@ class CsvImportService {
           };
 
           const { error } = await supabase
-            .from('coding_questions_csv_import')
-            .insert(questionData);
+            .from('ai_eval_coding_problems')
+            .insert({
+              title: row.question_title,
+              description: row.problem_statement,
+              difficulty: row.difficulty_level.toLowerCase(),
+              language: row.programming_language,
+              starter_code: row.starter_code || null,
+              test_cases: [], // Simplified for now
+              metadata: {
+                csv_filename: filename,
+                csv_row_number: i + 2,
+                imported_at: new Date().toISOString()
+              }
+            });
 
           if (error) {
             errors.push(`Row ${i + 2}: ${error.message}`);

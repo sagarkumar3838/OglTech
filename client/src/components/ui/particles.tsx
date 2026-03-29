@@ -24,7 +24,7 @@ export const Particles = ({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const canvasContainerRef = useRef<HTMLDivElement>(null);
   const context = useRef<CanvasRenderingContext2D | null>(null);
-  const animationFrame = useRef<number>();
+  const animationFrame = useRef<number>(0);
   const particles = useRef<any[]>([]);
   const [canvasSize, setCanvasSize] = useState({ w: 0, h: 0 });
   const [dpr, setDpr] = useState(1);
@@ -59,7 +59,7 @@ export const Particles = ({
   const resizeCanvas = () => {
     if (canvasContainerRef.current && canvasRef.current && context.current) {
       particles.current = [];
-      const { w, h } = canvasContainerRef.current.getBoundingClientRect();
+      const { width: w, height: h } = canvasContainerRef.current.getBoundingClientRect();
       const newDpr = window.devicePixelRatio || 1;
       setDpr(newDpr);
       setCanvasSize({ w, h });

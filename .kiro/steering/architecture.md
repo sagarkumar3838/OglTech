@@ -1,3 +1,7 @@
+---
+inclusion: manual
+---
+
 # Core System Design Architecture
 
 ## High-Traffic Production Architecture (500-10,000 Users)

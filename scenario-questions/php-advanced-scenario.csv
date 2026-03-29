@@ -1,0 +1,2 @@
+title,scenario_text,difficulty,skill_name,ai_grading_rubric
+Memory Exhausted in File Upload,An image processing script in PHP is crashing with 'Allowed memory size of 128MB exhausted' when users upload large RAW photos. Suggest two changes: one in 'php.ini' and one in the code logic to handle large files.,"advanced","php","{""requires_mentioning"": [""memory_limit"", ""GD vs Imagick"", ""Streaming / Chunking""], ""bonus_points"": ""ini_set() runtime"", ""deduct_points_if"": [""Suggesting 10GB RAM limit as first choice""]}"

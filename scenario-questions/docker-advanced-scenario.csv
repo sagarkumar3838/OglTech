@@ -1,0 +1,2 @@
+title,scenario_text,difficulty,skill_name,ai_grading_rubric
+Orphaned Volumes Filling Storage,A high-traffic Docker host is reporting 0% disk space despite only having 10 running containers. You suspect that hundreds of temporary containers have left behind 'unnamed' persistent volumes that were not cleaned up.,"advanced","docker","{""requires_mentioning"": [""docker volume prune"", ""docker volume ls"", ""dangling=true""], ""bonus_points"": ""-v flag during rm"", ""deduct_points_if"": [""Deleting the entire /var/lib/docker data manually""]}"

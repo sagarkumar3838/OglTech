@@ -1,0 +1,2 @@
+title,scenario_text,difficulty,skill_name,ai_grading_rubric
+Undo Last Commit,You accidentally committed a file with a plain-text API key to your local Git branch. You haven't pushed yet. How do you remove the commit while keeping your changes in the workspace so you can delete the key?,"beginner","git","{""requires_mentioning"": [""git reset --soft HEAD~1"", ""Undoing commits"", ""Workspace vs Staging""], ""bonus_points"": ""git commit --amend"", ""deduct_points_if"": [""Suggesting 'git push --force' without fixing the key first""]}"

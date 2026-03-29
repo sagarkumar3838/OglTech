@@ -68,7 +68,7 @@ export class AdminDashboardService {
       .from('user_profiles')
       .select('*, auth.users(email)')
       .eq('user_id', userId)
-      .single();
+      .maybeSingle();
 
     // Get MCQ performance
     const { data: mcqData } = await supabase

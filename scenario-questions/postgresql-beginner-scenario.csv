@@ -1,0 +1,2 @@
+title,scenario_text,difficulty,skill_name,ai_grading_rubric
+Adding a New Column,A growing application needs to add a 'middle_name' column to a 'users' table with 10 million rows. You need to ensure the database doesn't lock for 10 minutes and prevents application downtime while the table structure is updated.,"beginner","postgresql","{""requires_mentioning"": [""ALTER TABLE"", ""NULL default"", ""Transactional DDL""], ""bonus_points"": ""Mentioning LOCK mode"", ""deduct_points_if"": [""Suggesting table rebuild (VACUUM FULL)""]}"

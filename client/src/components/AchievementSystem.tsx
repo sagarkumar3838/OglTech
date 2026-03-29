@@ -122,7 +122,7 @@ const AchievementSystem = ({ compact = false, showProgress = true }: Achievement
     }
   };
 
-  const calculateAchievementProgress = async (achievement: Achievement) => {
+  const calculateAchievementProgress = async (achievement: Omit<Achievement, 'unlocked' | 'unlockedAt' | 'progress' | 'maxProgress'>) => {
     if (!user) return { current: 0, max: achievement.requirement.value };
 
     try {

@@ -1,22 +1,61 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Gift, Lock, Mail, ArrowRight, ShieldCheck, UserCog } from 'lucide-react';
+import { Gift, Lock, Mail, ArrowRight, ShieldCheck, UserCog, AlertCircle } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { useAuth } from '../contexts/AuthContext';
+import { supabase } from '../config/supabase';
 
 export default function AdminLogin() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
+  const { signIn } = useAuth();
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    // Simulate auth then route immediately to the stunning dashboards
-    setTimeout(() => {
+    setError(null);
+    
+    try {
+      const { user, error: authError } = await signIn(email, password);
+      
+      if (authError) {
+        setError(authError.message);
+        setLoading(false);
+        return;
+      }
+
+      if (user) {
+        // DEV: bypass admin_profiles check when VITE_DEV_ADMIN_BYPASS=true
+        const devBypass = import.meta.env.VITE_DEV_ADMIN_BYPASS === 'true';
+        if (devBypass) {
+          navigate('/admin/ai-eval');
+          return;
+        }
+
+        // Production: verify admin role
+        const { data: adminProfile, error: profileError } = await supabase
+          .from('admin_profiles')
+          .select('role')
+          .eq('user_id', user.id)
+          .eq('is_active', true)
+          .single();
+
+        if (profileError || !adminProfile) {
+          setError('Access Denied: You do not have administrator privileges.');
+          setLoading(false);
+          return;
+        }
+
+        navigate('/admin/analytics');
+      }
+    } catch (err: any) {
+      setError(err.message || 'An unexpected error occurred');
+    } finally {
       setLoading(false);
-      navigate('/admin/analytics');
-    }, 800);
+    }
   };
 
   return (
@@ -51,7 +90,18 @@ export default function AdminLogin() {
             </div>
 
             <h2 className="text-4xl font-extrabold text-white tracking-tight mb-2">LOGIN</h2>
-            <p className="text-purple-200 font-medium mb-10 text-lg uppercase tracking-wider">Welcome Back!</p>
+            <p className="text-purple-200 font-medium mb-8 text-lg uppercase tracking-wider">Welcome Back!</p>
+
+            {error && (
+              <motion.div 
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="mb-8 p-4 bg-red-500/20 border border-red-500/30 rounded-2xl flex items-center gap-3 text-red-100"
+              >
+                <AlertCircle className="w-5 h-5 shrink-0" />
+                <p className="text-sm font-medium">{error}</p>
+              </motion.div>
+            )}
 
             <form onSubmit={handleLogin} className="space-y-6">
               <div className="space-y-4">

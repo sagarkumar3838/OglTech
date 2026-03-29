@@ -1,3 +1,7 @@
+---
+inclusion: manual
+---
+
 # Technology Stack Guidelines
 
 ## Core AWS Infrastructure

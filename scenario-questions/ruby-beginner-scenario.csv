@@ -1,0 +1,2 @@
+title,scenario_text,difficulty,skill_name,ai_grading_rubric
+Undefined Method for Nil,Your Ruby script is crashing with 'NoMethodError: undefined method [] for nil:NilClass' during a JSON parsing loop. You need to implement safe navigation to prevent this crash when keys are missing.,"beginner","ruby","{""requires_mentioning"": [""Safe Navigation (&.)"", ""nil? check"", ""Double pipe (||) for defaults""], ""bonus_points"": ""Dig method"", ""deduct_points_if"": [""Ignoring the error without fixing the logic""]}"

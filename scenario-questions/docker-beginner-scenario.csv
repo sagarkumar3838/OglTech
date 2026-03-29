@@ -1,0 +1,2 @@
+title,scenario_text,difficulty,skill_name,ai_grading_rubric
+Container Port Conflict,You are trying to run a standard Nginx container on a developer machine that already has a local Web Server running on port 80. The container fails to start. Explain the fix using port mapping.,"beginner","docker","{""requires_mentioning"": [""docker run"", ""-p flag (host:container)"", ""port mapping""], ""bonus_points"": ""Checking lsof or netstat"", ""deduct_points_if"": [""Deleting the local web server without permission""]}"

@@ -1,0 +1,2 @@
+title,scenario_text,difficulty,skill_name,ai_grading_rubric
+Actor Placement and Blueprint,You want to create a door that opens when the player presses the 'E' key in Unreal Engine. Should you create a separate C++ class for every door, or use one 'Door' Blueprint with exposed variables for customization?,"beginner","unreal","{""requires_mentioning"": [""Blueprints"", ""Exposed Variables"", ""Instance Editable""], ""bonus_points"": ""Timeline node"", ""deduct_points_if"": [""Suggesting C++ for every single door placement""]}"

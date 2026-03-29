@@ -7,7 +7,39 @@ export default {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        heading: ['"Plus Jakarta Sans"', 'sans-serif'],
+        body: ['"DM Sans"', 'sans-serif'],
+        sans: ['"DM Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'page-title': ['32px', { fontWeight: '700' }],
+        'section-header': ['24px', { fontWeight: '600' }],
+        'body': ['14px', { fontWeight: '400' }],
+        'label': ['12px', { fontWeight: '400' }],
+      },
+      spacing: {
+        '18': '72px', // extra step between 16 and 20
+      },
+      borderRadius: {
+        'card': '12px',
+        'btn': '8px',
+        'input': '8px',
+        'badge': '999px',
+      },
       colors: {
+        // CRI Platform design tokens
+        primary: {
+          DEFAULT: '#2563eb',
+          dark: '#1d4ed8',
+        },
+        secondary: '#64748b',
+        'dark-bg': '#0f172a',
+        'dark-surface': '#1e293b',
+        'dark-card': '#334155',
+        'light-bg': '#f8fafc',
+        'light-surface': '#ffffff',
+        'light-card': '#f1f5f9',
         // Premium Brand Colors
         brand: {
           DEFAULT: '#4F46E5', // Indigo 600

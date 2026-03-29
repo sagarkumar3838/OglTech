@@ -4,12 +4,15 @@ import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../config/supabase';
 import { AdminLayout } from '../components/AdminLayout';
 import { UserProfileCard } from '../components/UserProfileCard';
+import { Brain } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
+import { Badge } from '@/components/ui/badge';
 import AchievementSystem from '../components/AchievementSystem';
 import StudyStreakTracker from '../components/StudyStreakTracker';
-// import CRIDashboard from '../components/CRIDashboard'; // Temporarily disabled
+import { CRIDashboard } from '../components/CRIDashboard';
+import WorkflowGuide from '../components/WorkflowGuide';
 import { Icon } from '../utils/iconManager';
 import { TechIcon } from '../utils/techIcons';
 
@@ -122,7 +125,9 @@ const Dashboard = () => {
         .order('created_at', { ascending: false })
         .limit(10);
       
-      if (!practiceError && practiceData) {
+      if (practiceError && practiceError.code !== 'PGRST116') {
+        console.error('Error loading practice results:', practiceError);
+      } else if (practiceData) {
         setPracticeResults(practiceData);
       }
       
@@ -269,8 +274,38 @@ const Dashboard = () => {
         {/* User Profile Card */}
         <UserProfileCard />
 
+        {/* Workflow Guide - Shows user's progress through the system */}
+        <WorkflowGuide />
+
+        {/* CRI Dashboard - Career Readiness Index */}
+        <CRIDashboard careerId={career?.id} className="mb-6" />
+
         {/* Achievement System - Compact View */}
         <AchievementSystem compact={true} />
+
+        {/* AI Evaluation Section */}
+        <Card className="bg-gradient-to-br from-brand/10 via-white to-indigo-50 border-brand/20 shadow-lg p-6 relative overflow-hidden group">
+          <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+            <Brain size={120} />
+          </div>
+          <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div className="max-w-xl">
+              <Badge className="mb-3 bg-brand text-white">NEW FEATURE</Badge>
+              <h2 className="text-2xl font-bold text-slate-900 mb-2">Unified AI Skill Index</h2>
+              <p className="text-slate-600">
+                Experience our new 3-phase evaluation: MCQ, Coding, and Scenario-based testing. 
+                Complete this to generate your official **Cognitive Readiness Index** for admin verification.
+              </p>
+            </div>
+            <Button 
+              size="lg" 
+              className="px-8 font-bold shadow-xl hover:scale-105 transition-transform"
+              onClick={() => navigate('/dashboard/ai-evaluation')}
+            >
+              Start Official Evaluation
+            </Button>
+          </div>
+        </Card>
 
         {/* Study Streak Tracker - Compact View */}
         <StudyStreakTracker compact={true} />
@@ -655,35 +690,44 @@ const Dashboard = () => {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <Button
               variant="outline"
+              className="h-auto py-4 flex flex-col items-center gap-2 border-brand/50 bg-brand/5 hover:bg-brand/10 hover:border-brand shadow-sm"
+              onClick={() => navigate('/dashboard/ai-evaluation')}
+            >
+              <Brain className="w-8 h-8 text-brand" />
+              <div className="text-center font-bold">AI Skill Evaluation</div>
+              <span className="text-[10px] uppercase tracking-tighter opacity-70">3-Phase Assessment</span>
+            </Button>
+            <Button
+              variant="outline"
               className="h-auto py-4 flex flex-col items-center gap-2 hover:bg-blue-50 hover:border-blue-300"
               onClick={() => navigate('/practice')}
             >
               <Icon name="target" size={24} className="text-blue-600" />
-              <span>Take Assessment</span>
+              <span>Generic Practice</span>
             </Button>
             <Button
               variant="outline"
               className="h-auto py-4 flex flex-col items-center gap-2 hover:bg-green-50 hover:border-green-300"
-              onClick={() => navigate('/leaderboard')}
+              onClick={() => navigate('/career-recommendations')}
             >
               <Icon name="trophy" size={24} className="text-green-600" />
-              <span>View Leaderboard</span>
+              <span>Career Recommendations</span>
             </Button>
             <Button
               variant="outline"
               className="h-auto py-4 flex flex-col items-center gap-2 hover:bg-purple-50 hover:border-purple-300"
-              onClick={() => navigate('/advanced-analytics')}
+              onClick={() => navigate('/career-selection')}
             >
               <Icon name="chart" size={24} className="text-purple-600" />
-              <span>Advanced Analytics</span>
+              <span>Choose Career Path</span>
             </Button>
             <Button
               variant="outline"
               className="h-auto py-4 flex flex-col items-center gap-2 hover:bg-orange-50 hover:border-orange-300"
-              onClick={() => navigate('/learning-path')}
+              onClick={() => navigate('/onboarding')}
             >
               <Icon name="book" size={24} className="text-orange-600" />
-              <span>Learning Path</span>
+              <span>Complete Profile</span>
             </Button>
           </div>
         </Card>

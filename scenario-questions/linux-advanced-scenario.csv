@@ -1,0 +1,2 @@
+title,scenario_text,difficulty,skill_name,ai_grading_rubric
+Inodes Exhaustion,Your file system reports 'Disk full' (No space left on device) when you try to create a 1KB text file. However, 'df -h' shows 50% free space (500GB). Identify the hidden system-level limit that has been reached and find the directory causing it.,"advanced","linux","{""requires_mentioning"": [""Inodes"", ""df -i"", ""Too many small files""], ""bonus_points"": ""find command for count"", ""deduct_points_if"": [""Suggesting adding a new physical disk""]}"

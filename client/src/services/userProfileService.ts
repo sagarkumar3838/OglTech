@@ -180,7 +180,7 @@ class UserProfileService {
       .from('leaderboard')
       .select('rank')
       .eq('user_id', userId)
-      .single();
+      .maybeSingle();
 
     if (error) {
       console.error('Error fetching user rank:', error);

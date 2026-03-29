@@ -72,70 +72,8 @@ export const EnhancedCsvImportManager: React.FC = () => {
   };
 
   const handleMcqUpload = async (content: string, filename: string) => {
-    // Parse MCQ CSV format
-    const lines = content.split('\n').filter(line => line.trim());
-    if (lines.length < 2) throw new Error('CSV must have header and at least one data row');
-
-    const headers = lines[0].split(',').map(h => h.trim().replace(/"/g, ''));
-    const errors: string[] = [];
-    let successCount = 0;
-
-    // Expected MCQ format: skill,level,type,question,option_a,option_b,option_c,option_d,correct_answer,explanation
-    const requiredHeaders = ['skill', 'level', 'type', 'question', 'option_a', 'option_b', 'option_c', 'option_d', 'correct_answer', 'explanation'];
-    const missingHeaders = requiredHeaders.filter(h => !headers.includes(h));
-    
-    if (missingHeaders.length > 0) {
-      throw new Error(`Missing required columns: ${missingHeaders.join(', ')}`);
-    }
-
-    // Process each row and insert into practice_questions table
-    for (let i = 1; i < lines.length; i++) {
-      try {
-        const values = parseCsvLine(lines[i]);
-        if (values.length !== headers.length) {
-          errors.push(`Row ${i + 1}: Column count mismatch`);
-          continue;
-        }
-
-        const row: any = {};
-        headers.forEach((header, index) => {
-          row[header] = values[index]?.trim() || null;
-        });
-
-        // Validate required fields
-        if (!row.skill || !row.level || !row.question || !row.correct_answer) {
-          errors.push(`Row ${i + 1}: Missing required fields`);
-          continue;
-        }
-
-        // Insert into practice_questions table via Supabase
-        const { error } = await supabase
-          .from('practice_questions')
-          .insert({
-            skill: row.skill,
-            level: row.level.toLowerCase(),
-            question_type: row.type || 'Multiple Choice',
-            question: row.question,
-            option_a: row.option_a,
-            option_b: row.option_b,
-            option_c: row.option_c,
-            option_d: row.option_d,
-            correct_answer: row.correct_answer,
-            explanation: row.explanation,
-            created_at: new Date().toISOString()
-          });
-
-        if (error) {
-          errors.push(`Row ${i + 1}: ${error.message}`);
-        } else {
-          successCount++;
-        }
-      } catch (error) {
-        errors.push(`Row ${i + 1}: ${error instanceof Error ? error.message : 'Unknown error'}`);
-      }
-    }
-
-    return { success: successCount, errors };
+    const csvData = csvImportService.parseCsvContent(content);
+    return await csvImportService.importMcqQuestions(csvData);
   };
 
   const handleCodingUpload = async (content: string, filename: string) => {

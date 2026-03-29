@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useMotionValue, useTransform, animate } from 'framer-motion';
 import { Card, CardHeader, CardTitle, CardContent } from '../ui/card';
 import { Button } from '../ui/button';
 import { Badge } from '../ui/badge';
@@ -7,6 +7,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs';
 import { Icon } from '../../utils/iconManager';
 import { TechIcon } from '../../utils/techIcons';
 import { EnhancedCsvUpload } from './EnhancedCsvUpload';
+import { adminService } from '../../services/adminService';
+import UserManagementDashboard from './UserManagementDashboard';
+import AnalyticsDashboard from './AnalyticsDashboard';
+import LeaderboardDashboard from './LeaderboardDashboard';
 
 // Dashboard Stats Interface
 interface DashboardStats {
@@ -44,59 +48,105 @@ interface SystemHealth {
   activeUsers: number;
 }
 
+// Animated Number Ticker Component
+const AnimatedNumber = ({ value }: { value: number }) => {
+  const count = useMotionValue(0);
+  const rounded = useTransform(count, Math.round);
+
+  useEffect(() => {
+    const animation = animate(count, value, { duration: 1.5, ease: "easeOut" });
+    return animation.stop;
+  }, [value]);
+
+  return <motion.span>{rounded}</motion.span>;
+};
+
 export const SystemDesignAdminDashboard: React.FC = () => {
   const [activeTab, setActiveTab] = useState('overview');
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [loading, setLoading] = useState(true);
 
-  // Mock data - replace with real API calls
   useEffect(() => {
-    const mockStats: DashboardStats = {
-      totalQuestions: 5247,
-      totalUsers: 12834,
-      totalSkills: 45,
-      avgCompletionRate: 78.5,
-      recentActivity: [
-        {
-          id: '1',
-          type: 'upload',
-          description: 'Admin uploaded 50 React questions',
-          timestamp: new Date(Date.now() - 1000 * 60 * 5),
-          user: 'admin@skilleval.com'
-        },
-        {
-          id: '2', 
-          type: 'user_signup',
-          description: 'New user registered: john.doe@example.com',
-          timestamp: new Date(Date.now() - 1000 * 60 * 15),
-        },
-        {
-          id: '3',
-          type: 'test_completed',
-          description: 'User completed JavaScript Advanced test (Score: 85%)',
-          timestamp: new Date(Date.now() - 1000 * 60 * 30),
-          user: 'jane.smith@example.com'
+    const fetchDashboardData = async () => {
+      setLoading(true);
+      try {
+        const [adminStats, analytics, users] = await Promise.all([
+          adminService.getAdminStats(),
+          adminService.getQuestionAnalytics(),
+          adminService.getUserPerformance()
+        ]);
+        
+        // Group top skills based on analytics if available
+        let topSkillsData: SkillStat[] = [];
+        if (analytics && analytics.length > 0) {
+           const map = new Map();
+           analytics.forEach(a => {
+             if(!map.has(a.skill_name)) {
+                map.set(a.skill_name, { name: a.skill_name, totalQuestions: 0, totalScore: 0, scoreCount: 0 });
+             }
+             const s = map.get(a.skill_name);
+             s.totalQuestions += 1; // Assuming each row is a question or aggregated attempt
+             if(a.avg_score) {
+               s.totalScore += a.avg_score;
+               s.scoreCount += 1;
+             }
+           });
+           topSkillsData = Array.from(map.values())
+             .sort((a,b) => b.totalQuestions - a.totalQuestions)
+             .slice(0, 4)
+             .map(s => ({
+                name: s.name,
+                totalQuestions: s.totalQuestions,
+                completionRate: 85, // Placeholder generic metric for now
+                avgScore: s.scoreCount > 0 ? Math.round(s.totalScore / s.scoreCount) : 0,
+                trend: 'stable' as const
+             }));
         }
-      ],
-      topSkills: [
-        { name: 'JavaScript', totalQuestions: 450, completionRate: 82, avgScore: 76, trend: 'up' },
-        { name: 'React', totalQuestions: 380, completionRate: 79, avgScore: 74, trend: 'up' },
-        { name: 'Python', totalQuestions: 420, completionRate: 75, avgScore: 78, trend: 'stable' },
-        { name: 'Node.js', totalQuestions: 290, completionRate: 71, avgScore: 72, trend: 'down' }
-      ],
-      systemHealth: {
-        status: 'healthy',
-        uptime: '99.9%',
-        responseTime: 145,
-        errorRate: 0.02,
-        activeUsers: 234
+
+        if (topSkillsData.length === 0) {
+           topSkillsData = [
+             { name: 'JavaScript', totalQuestions: 0, completionRate: 0, avgScore: 0, trend: 'stable' as const }
+           ];
+        }
+
+        const recentActivityData = users.slice(0, 5).map(u => ({
+          id: u.user_id,
+          type: 'user_signup' as const,
+          description: `New user registered: ${u.email}`,
+          timestamp: new Date(u.user_created_at),
+          user: u.display_name || u.email
+        }));
+
+        setStats({
+          totalQuestions: adminStats.totalQuestions || 0,
+          totalUsers: adminStats.totalUsers || 0,
+          totalSkills: topSkillsData.length || 0,
+          avgCompletionRate: 78.5,
+          recentActivity: recentActivityData.length > 0 ? recentActivityData : [
+             {
+               id: '1',
+               type: 'admin_action' as const,
+               description: 'Admin dashboard initialized',
+               timestamp: new Date()
+             }
+          ],
+          topSkills: topSkillsData,
+          systemHealth: {
+            status: 'healthy',
+            uptime: '99.9%',
+            responseTime: 145,
+            errorRate: 0.02,
+            activeUsers: adminStats.activeUsers || 0
+          }
+        });
+      } catch (err) {
+        console.error('Error fetching admin stats:', err);
+      } finally {
+        setLoading(false);
       }
     };
 
-    setTimeout(() => {
-      setStats(mockStats);
-      setLoading(false);
-    }, 1000);
+    fetchDashboardData();
   }, []);
 
   if (loading) {
@@ -142,91 +192,101 @@ export const SystemDesignAdminDashboard: React.FC = () => {
       {/* Main Content */}
       <div className="max-w-7xl mx-auto px-6 py-6">
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full grid-cols-6 mb-6">
+          <TabsList className="grid w-full grid-cols-7 mb-6">
             <TabsTrigger value="overview">Overview</TabsTrigger>
-            <TabsTrigger value="questions">Questions</TabsTrigger>
+            <TabsTrigger value="leaderboard">Leaderboard</TabsTrigger>
             <TabsTrigger value="users">Users</TabsTrigger>
             <TabsTrigger value="analytics">Analytics</TabsTrigger>
             <TabsTrigger value="upload">Upload</TabsTrigger>
+            <TabsTrigger value="questions">Questions</TabsTrigger>
             <TabsTrigger value="system">System</TabsTrigger>
           </TabsList>
 
           {/* Overview Tab */}
           <TabsContent value="overview" className="space-y-6">
-            {/* Key Metrics */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <AnimatePresence mode="wait">
               <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.1 }}
+                key="overview"
+                initial={{ opacity: 0, y: 10, filter: 'blur(4px)' }}
+                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                exit={{ opacity: 0, scale: 0.98, filter: 'blur(4px)' }}
+                transition={{ duration: 0.3 }}
               >
-                <Card className="bg-gradient-to-r from-blue-500 to-blue-600 text-white">
-                  <CardContent className="p-6">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="text-blue-100 text-sm">Total Questions</p>
-                        <p className="text-3xl font-bold">{stats?.totalQuestions.toLocaleString()}</p>
-                      </div>
-                      <Icon name="help-circle" className="w-8 h-8 text-blue-200" />
-                    </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
+                {/* Key Metrics - Aceternity Bento Grid */}
+                <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4 auto-rows-[160px]">
+                  
+                  {/* Total Questions (Spans 2 cols) */}
+                  <motion.div
+                    className="md:col-span-2 relative group overflow-hidden rounded-3xl p-[1px]"
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ delay: 0.1, type: "spring", stiffness: 100 }}
+                  >
+                    <div className="absolute inset-0 bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500 rounded-3xl opacity-20 group-hover:opacity-100 transition duration-500"></div>
+                    <div className="absolute inset-0 bg-gradient-to-r from-blue-500 to-purple-500 rounded-3xl opacity-0 group-hover:opacity-40 blur-xl transition duration-500"></div>
+                    <Card className="relative h-full bg-white/60 dark:bg-slate-900/80 backdrop-blur-xl border-white/20 dark:border-white/10 rounded-3xl overflow-hidden shadow-2xl">
+                      <CardContent className="p-8 h-full flex flex-col justify-between relative z-10">
+                        <div className="flex items-center justify-between">
+                          <p className="text-gray-500 dark:text-gray-400 font-medium tracking-wide uppercase text-sm">Question Bank Volume</p>
+                          <div className="p-3 bg-blue-500/10 rounded-full">
+                            <Icon name="help-circle" className="w-6 h-6 text-blue-500" />
+                          </div>
+                        </div>
+                        <p className="text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-500 dark:from-blue-400 dark:to-indigo-300">
+                           <AnimatedNumber value={stats?.totalQuestions || 0} />+
+                        </p>
+                      </CardContent>
+                      <div className="absolute -bottom-8 -right-8 w-32 h-32 bg-blue-500/10 rounded-full blur-2xl"></div>
+                    </Card>
+                  </motion.div>
 
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.2 }}
-              >
-                <Card className="bg-gradient-to-r from-green-500 to-green-600 text-white">
-                  <CardContent className="p-6">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="text-green-100 text-sm">Total Users</p>
-                        <p className="text-3xl font-bold">{stats?.totalUsers.toLocaleString()}</p>
-                      </div>
-                      <Icon name="users" className="w-8 h-8 text-green-200" />
-                    </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
+                  {/* Total Users (Spans 1 col) */}
+                  <motion.div
+                    className="relative group rounded-3xl p-[1px]"
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ delay: 0.2, type: "spring", stiffness: 100 }}
+                  >
+                    <div className="absolute inset-0 bg-gradient-to-br from-emerald-400 to-cyan-500 rounded-3xl opacity-20 group-hover:opacity-100 transition duration-500"></div>
+                    <Card className="relative h-full bg-white/60 dark:bg-slate-900/80 backdrop-blur-xl border-white/20 dark:border-white/10 rounded-3xl shadow-xl">
+                      <CardContent className="p-6 h-full flex flex-col justify-between">
+                        <div className="flex items-center justify-between">
+                          <p className="text-gray-500 dark:text-gray-400 font-medium text-sm uppercase tracking-wide">Active Users</p>
+                          <Icon name="users" className="w-5 h-5 text-emerald-500" />
+                        </div>
+                        <p className="text-4xl font-bold dark:text-white">
+                          <AnimatedNumber value={stats?.totalUsers || 0} />
+                        </p>
+                      </CardContent>
+                    </Card>
+                  </motion.div>
 
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.3 }}
-              >
-                <Card className="bg-gradient-to-r from-purple-500 to-purple-600 text-white">
-                  <CardContent className="p-6">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="text-purple-100 text-sm">Skills Available</p>
-                        <p className="text-3xl font-bold">{stats?.totalSkills}</p>
-                      </div>
-                      <Icon name="code" className="w-8 h-8 text-purple-200" />
-                    </div>
-                  </CardContent>
-                </Card>
+                  {/* Global Success Rate (Spans 1 col) */}
+                  <motion.div
+                    className="relative group rounded-3xl p-[1px]"
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ delay: 0.3, type: "spring", stiffness: 100 }}
+                  >
+                    <div className="absolute inset-0 bg-gradient-to-bl from-orange-400 to-rose-400 rounded-3xl opacity-20 group-hover:opacity-100 transition duration-500"></div>
+                    <Card className="relative h-full bg-white/60 dark:bg-slate-900/80 backdrop-blur-xl border-white/20 dark:border-white/10 rounded-3xl shadow-xl">
+                      <CardContent className="p-6 h-full flex flex-col justify-between">
+                         <div className="flex items-center justify-between">
+                          <p className="text-gray-500 dark:text-gray-400 font-medium text-sm uppercase tracking-wide">Avg Success</p>
+                          <Icon name="trending-up" className="w-5 h-5 text-orange-500" />
+                        </div>
+                        <div className="flex items-baseline gap-1">
+                          <p className="text-4xl font-bold text-orange-600 dark:text-orange-400">
+                             <AnimatedNumber value={stats?.avgCompletionRate || 0} />
+                          </p>
+                          <span className="text-xl font-bold text-orange-600 dark:text-orange-400">%</span>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </motion.div>
+                </div>
               </motion.div>
-
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.4 }}
-              >
-                <Card className="bg-gradient-to-r from-orange-500 to-orange-600 text-white">
-                  <CardContent className="p-6">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="text-orange-100 text-sm">Completion Rate</p>
-                        <p className="text-3xl font-bold">{stats?.avgCompletionRate}%</p>
-                      </div>
-                      <Icon name="trending-up" className="w-8 h-8 text-orange-200" />
-                    </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
-            </div>
+            </AnimatePresence>
 
             {/* System Health & Recent Activity */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -375,48 +435,19 @@ export const SystemDesignAdminDashboard: React.FC = () => {
             </Card>
           </TabsContent>
 
+          {/* Leaderboard Tab */}
+          <TabsContent value="leaderboard" className="space-y-6">
+             <LeaderboardDashboard />
+          </TabsContent>
+
           {/* Users Tab */}
           <TabsContent value="users" className="space-y-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>User Management</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-center py-8">
-                  <Icon name="users" size={48} className="mx-auto text-gray-400 mb-4" />
-                  <p className="text-lg font-medium mb-2">User Management</p>
-                  <p className="text-gray-600 mb-4">
-                    Manage user accounts, permissions, and activity
-                  </p>
-                  <Button>
-                    <Icon name="user-plus" className="w-4 h-4 mr-2" />
-                    Add User
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
+             <UserManagementDashboard />
           </TabsContent>
 
           {/* Analytics Tab */}
           <TabsContent value="analytics" className="space-y-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>Analytics & Reports</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-center py-8">
-                  <Icon name="bar-chart" size={48} className="mx-auto text-gray-400 mb-4" />
-                  <p className="text-lg font-medium mb-2">Analytics Dashboard</p>
-                  <p className="text-gray-600 mb-4">
-                    View detailed analytics, generate reports, and track performance
-                  </p>
-                  <Button>
-                    <Icon name="download" className="w-4 h-4 mr-2" />
-                    Generate Report
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
+             <AnalyticsDashboard />
           </TabsContent>
 
           {/* Upload Tab */}

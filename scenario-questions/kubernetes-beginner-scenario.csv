@@ -1,0 +1,2 @@
+title,scenario_text,difficulty,skill_name,ai_grading_rubric
+Pod Stuck in Pending,You just deployed a new microservice to your Kubernetes cluster but the Pod is stuck in 'Pending' status. You have 3 nodes in the cluster with plenty of total RAM. How do you find the exact reason for the Pod not starting?,"beginner","kubernetes","{""requires_mentioning"": [""kubectl describe pod"", ""Events section"", ""Resource limits/requests""], ""bonus_points"": ""Checking node taints"", ""deduct_points_if"": [""Deleting the deployment and recreating immediately""]}"

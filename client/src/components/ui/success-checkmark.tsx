@@ -43,7 +43,7 @@ export const SuccessCheckmark: React.FC<SuccessCheckmarkProps> = ({
         />
       </svg>
       
-      <style jsx>{`
+      <style>{`
         @keyframes drawCheck {
           to {
             stroke-dashoffset: 0;

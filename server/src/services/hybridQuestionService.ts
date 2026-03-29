@@ -1,9 +1,11 @@
 import { supabase } from '../config/supabase';
+import { Database, Json } from '../types/supabase';
 import { randomBytes } from 'crypto';
 import { AIProviderManager } from './aiProviders/AIProviderManager';
 import questionBank from '../data/question-bank.json';
 
 interface Question {
+  question_id?: string;
   type: string;
   question: string;
   options?: string[];
@@ -38,7 +40,14 @@ export class HybridQuestionService {
   ): Promise<Question[]> {
     console.log(`\n🔍 Generating ${count} UNIQUE questions for ${skill} - ${level}`);
     console.log(`Strategy: ${useAI ? 'AI-first with fallback' : 'Database only'}`);
-    console.log(`Excluding ${excludeQuestionIds.length} previously seen questions`);
+    
+    // Auto-fetch seen questions for this user if userId provided
+    let allExclusions = [...excludeQuestionIds];
+    if (userId) {
+      const seenIds = await this.getSeenQuestionIds(userId);
+      allExclusions = [...new Set([...allExclusions, ...seenIds])];
+      console.log(`Excluding ${allExclusions.length} specifically for user ${userId}`);
+    }
 
     // Strategy 1: Try AI generation if enabled
     if (useAI) {
@@ -49,23 +58,35 @@ export class HybridQuestionService {
           // Store AI-generated questions in database for future use
           const storedIds = await this.storeQuestionsInDatabase(skill, level, aiQuestions);
           
-          // Add question IDs to the questions
-          return aiQuestions.map((q, idx) => ({
+          const finalQuestions = aiQuestions.map((q, idx) => ({
             ...q,
             question_id: storedIds[idx]
           }));
+
+          // Mark as seen if userId provided
+          if (userId) {
+            await this.markQuestionsAsSeen(userId, finalQuestions.map(q => q.question_id).filter(id => !!id), 'mcq');
+          }
+
+          return finalQuestions;
         }
       } catch (error: any) {
         console.log(`⚠️ AI generation failed: ${error.message}`);
-        console.log(`📦 Falling back to database/JSON questions...`);
+        console.log(`Box Falling back to database/JSON questions...`);
       }
     }
 
     // Strategy 2: Fetch from Supabase database (excluding previously seen)
     try {
-      const dbQuestions = await this.fetchFromDatabase(skill, level, count, excludeQuestionIds);
+      const dbQuestions = await this.fetchFromDatabase(skill, level, count, allExclusions);
       if (dbQuestions && dbQuestions.length > 0) {
         console.log(`✅ Retrieved ${dbQuestions.length} UNIQUE questions from database`);
+        
+        // Mark as seen if userId provided
+        if (userId) {
+          await this.markQuestionsAsSeen(userId, dbQuestions.map(q => q.question_id as string), 'mcq');
+        }
+        
         return dbQuestions;
       }
     } catch (error: any) {
@@ -74,8 +95,14 @@ export class HybridQuestionService {
 
     // Strategy 3: Use local JSON fallback (excluding previously seen)
     console.log(`📄 Using local JSON question bank...`);
-    const jsonQuestions = this.getFromJSON(skill, level, count, excludeQuestionIds);
+    const jsonQuestions = this.getFromJSON(skill, level, count, allExclusions);
     console.log(`✅ Retrieved ${jsonQuestions.length} questions from JSON`);
+    
+    // Mark as seen if userId provided
+    if (userId) {
+      await this.markQuestionsAsSeen(userId, jsonQuestions.map(q => q.question_id as string), 'mcq');
+    }
+    
     return jsonQuestions;
   }
 
@@ -107,11 +134,10 @@ export class HybridQuestionService {
     excludeQuestionIds: string[] = []
   ): Promise<Question[]> {
     let query = supabase
-      .from('questions')
+      .from('ai_eval_mcq_questions')
       .select('*')
-      .eq('skill', skill)
-      .eq('level', level)
-      .eq('verified', true);
+      .eq('category', skill)
+      .eq('difficulty', level.toLowerCase() as any);
 
     // Exclude previously seen questions
     if (excludeQuestionIds.length > 0) {
@@ -130,14 +156,14 @@ export class HybridQuestionService {
     const selected = shuffled.slice(0, count);
 
     return selected.map((q: any) => ({
-      question_id: q.question_id,
-      type: q.type,
-      question: q.question,
-      options: q.options,
+      question_id: q.id,
+      type: 'mcq',
+      question: q.question_text,
+      options: [q.option_a, q.option_b, q.option_c, q.option_d],
       correct_answer: q.correct_answer,
       explanation: q.explanation,
-      code_snippet: q.code_snippet,
-      test_cases: q.test_cases
+      code_snippet: (q.metadata as any)?.code_snippet,
+      test_cases: (q.metadata as any)?.test_cases
     }));
   }
 
@@ -191,28 +217,25 @@ export class HybridQuestionService {
     try {
       const questionIds: string[] = [];
       const questionsToInsert = questions.map((q) => {
-        const randomSuffix = randomBytes(8).toString('hex');
-        const questionId = `${skill.toLowerCase().replace(/\s+/g, '-')}-${level.toLowerCase()}-${Date.now()}-${randomSuffix}`;
-        questionIds.push(questionId);
-        
         return {
-          question_id: questionId,
-          skill: skill,
-          level: level,
-          type: q.type,
-          question: q.question,
-          options: q.options || [],
-          correct_answer: q.correct_answer,
+          question_text: q.question,
+          option_a: q.options?.[0] || '',
+          option_b: q.options?.[1] || '',
+          option_c: q.options?.[2] || '',
+          option_d: q.options?.[3] || '',
+          correct_answer: q.correct_answer as any,
+          difficulty: level.toLowerCase() as any,
+          category: skill,
           explanation: q.explanation || '',
-          code_snippet: q.code_snippet || null,
-          test_cases: q.test_cases || [],
-          verified: true,
-          usage_count: 0
+          metadata: { 
+            code_snippet: q.code_snippet || null,
+            test_cases: q.test_cases || []
+          } as Json
         };
       });
 
-      const { error } = await supabase
-        .from('questions')
+      const { error } = await (supabase as any)
+        .from('ai_eval_mcq_questions')
         .insert(questionsToInsert);
 
       if (error) {
@@ -256,6 +279,45 @@ Requirements:
 - Clear, unambiguous questions
 - Detailed explanations
 - Return ONLY valid JSON array, no markdown`;
+  }
+
+  /**
+   * Get IDs of questions already seen by user
+   */
+  private async getSeenQuestionIds(userId: string): Promise<string[]> {
+    try {
+      const { data, error } = await (supabase as any)
+        .from('ai_eval_user_seen_questions')
+        .select('question_id')
+        .eq('user_id', userId);
+
+      if (error) throw error;
+      return data.map(d => d.question_id);
+    } catch (error) {
+      console.error('Error fetching seen questions:', error);
+      return [];
+    }
+  }
+
+  /**
+   * Mark questions as seen by user
+   */
+  private async markQuestionsAsSeen(userId: string, questionIds: string[], type: string): Promise<void> {
+    try {
+      const records = questionIds.map(id => ({
+        user_id: userId,
+        question_id: id,
+        question_type: type as any
+      }));
+
+      const { error } = await (supabase as any)
+        .from('ai_eval_user_seen_questions')
+        .insert(records);
+
+      if (error) throw error;
+    } catch (error) {
+      console.error('Error marking questions as seen:', error);
+    }
   }
 
   /**

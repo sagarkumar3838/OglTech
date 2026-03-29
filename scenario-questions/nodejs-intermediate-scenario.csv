@@ -1,0 +1,2 @@
+title,scenario_text,difficulty,skill_name,ai_grading_rubric
+Async Loop Memory Leak,A Node.js backend process that generates PDF reports is crashing with 'JavaScript heap out of memory'. It processes 10,000 orders in a single 'for' loop with 'await' inside. Suggest an architectural pattern to handle this volume without exhausting the event loop.,"intermediate","nodejs","{""requires_mentioning"": [""Streams"", ""Worker Threads"", ""Batching/Chunks""], ""bonus_points"": ""External queue like BullMQ"", ""deduct_points_if"": [""Suggesting increasing RAM (max-old-space-size)""]}"

@@ -13,7 +13,8 @@ import {
   SparklesIcon as Sparkles,
   ChevronDownIcon as ChevronDown,
   MapIcon,
-  InformationCircleIcon
+  InformationCircleIcon,
+  AcademicCapIcon as Brain
 } from '@heroicons/react/24/outline';
 import UilSignOutAlt from '@iconscout/react-unicons/icons/uil-sign-out-alt';
 
@@ -65,13 +66,13 @@ export const ResizableNavbar = () => {
   };
 
   const navItems = [
-  
-  
-    { name: 'Careers', path: '/careers', icon: Briefcase, show: true },
-    { name: 'Roadmaps', path: '/roadmaps', icon: MapIcon, show: true },
+    { name: 'Home', path: '/', icon: Home, show: true },
     { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard, show: !!user },
+    { name: 'Practice', path: '/practice', icon: Sparkles, show: !!user },
+    { name: 'Career Path', path: '/career-selection', icon: Briefcase, show: !!user },
+    { name: 'Recommendations', path: '/career-recommendations', icon: MapIcon, show: !!user },
+    { name: 'AI Evaluation', path: '/dashboard/ai-evaluation', icon: Brain, show: !!user },
     { name: 'About', path: '/about', icon: InformationCircleIcon, show: true },
-    { name: 'Contact', path: '/contact', icon: User, show: true },
   ];
 
   const isActive = (path: string) => location.pathname === path;

@@ -1,0 +1,2 @@
+title,scenario_text,difficulty,skill_name,ai_grading_rubric
+Draw Call Reduction,Your Unity mobile game is dropping frames because of too many 'Draw Calls'. You have 50 different 3D tree models in the scene. Explain how 'Batching' and 'Texture Atlasing' can help improve performance.,"intermediate","unity","{""requires_mentioning"": [""Static Batching"", ""Dynamic Batching"", ""GPU Instancing""], ""bonus_points"": ""Texture Atlasing"", ""deduct_points_if"": [""Suggesting removing the trees as the only fix""]}"

@@ -1,0 +1,2 @@
+title,scenario_text,difficulty,skill_name,ai_grading_rubric
+Nil Pointer Dereference,Your Go application is crashing intermittently with a 'panic: runtime error: invalid memory address or nil pointer dereference'. You are passing a pointer to a struct to a function without checking if the pointer is initialized.,"beginner","go","{""requires_mentioning"": [""nil check"", ""pointer initialization"", ""panic recovery""], ""bonus_points"": ""using '&' operator correctly"", ""deduct_points_if"": [""Ignoring error return values""]}"

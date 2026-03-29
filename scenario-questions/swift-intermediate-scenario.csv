@@ -1,0 +1,2 @@
+title,scenario_text,difficulty,skill_name,ai_grading_rubric
+MVC to MVVM Transition,Your Swift app has massive ViewControllers that are hard to test. You need to move the business logic and API formatting into a 'ViewModel'. Explain how to bind the ViewModel data to the View using closures or protocols.,"intermediate","swift","{""requires_mentioning"": [""MVVM Pattern"", ""View Model"", ""Separation of Concerns""], ""bonus_points"": ""Combine framework bindings"", ""deduct_points_if"": [""Suggesting putting network calls in the View""]}"

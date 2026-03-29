@@ -1,0 +1,2 @@
+title,scenario_text,difficulty,skill_name,ai_grading_rubric
+Race Condition on Map Access,Your Go application panics with 'fatal error: concurrent map read and map write' when 1,000 concurrent goroutines try to update a shared statistics map. Explain how to use the 'sync' package to make this safe.,"advanced","go","{""requires_mentioning"": [""sync.Mutex / sync.RWMutex"", ""sync.Map"", ""Atomic operations""], ""bonus_points"": ""Go Race Detector (-race)"", ""deduct_points_if"": [""Suggesting using global variables without locks""]}"

@@ -5,7 +5,7 @@ import { Button } from '../ui/button';
 import { Badge } from '../ui/badge';
 import { Alert, AlertDescription } from '../ui/alert';
 import { Progress } from '../ui/progress';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
+import { SafeDialog } from '../ui/safe-dialog';
 import { Icon } from '../../utils/iconManager';
 import { TechIcon } from '../../utils/techIcons';
 
@@ -610,61 +610,59 @@ export const EnhancedCsvUpload: React.FC = () => {
       </AnimatePresence>
 
       {/* Template Dialog */}
-      <Dialog open={showTemplateDialog} onOpenChange={setShowTemplateDialog}>
-        <DialogContent className="max-w-2xl">
-          <DialogHeader>
-            <DialogTitle>
-              {selectedTemplate?.name} Template
-            </DialogTitle>
-          </DialogHeader>
-          {selectedTemplate && (
-            <div className="space-y-4">
-              <p className="text-gray-600 dark:text-gray-400">
-                {selectedTemplate.description}
-              </p>
-              
-              <div>
-                <h3 className="font-semibold mb-2">Required Columns:</h3>
-                <div className="flex flex-wrap gap-2">
-                  {selectedTemplate.requiredColumns.map(col => (
-                    <Badge key={col} className="bg-red-100 text-red-800">
-                      {col}
-                    </Badge>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <h3 className="font-semibold mb-2">Optional Columns:</h3>
-                <div className="flex flex-wrap gap-2">
-                  {selectedTemplate.optionalColumns.map(col => (
-                    <Badge key={col} variant="outline">
-                      {col}
-                    </Badge>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <h3 className="font-semibold mb-2">Sample Data:</h3>
-                <div className="bg-gray-50 dark:bg-gray-800 p-3 rounded text-sm overflow-x-auto">
-                  <pre>{JSON.stringify(selectedTemplate.sampleData, null, 2)}</pre>
-                </div>
-              </div>
-
-              <div className="flex justify-end gap-2">
-                <Button
-                  onClick={() => generateCsvTemplate(selectedTemplate)}
-                  className="bg-blue-600 hover:bg-blue-700"
-                >
-                  <Icon name="download" className="w-4 h-4 mr-2" />
-                  Download Template
-                </Button>
+      <SafeDialog
+        open={showTemplateDialog}
+        onOpenChange={setShowTemplateDialog}
+        title={selectedTemplate?.name ? `${selectedTemplate.name} Template` : 'Template'}
+        className="max-w-2xl"
+      >
+        {selectedTemplate && (
+          <div className="space-y-4">
+            <p className="text-gray-600 dark:text-gray-400">
+              {selectedTemplate.description}
+            </p>
+            
+            <div>
+              <h3 className="font-semibold mb-2">Required Columns:</h3>
+              <div className="flex flex-wrap gap-2">
+                {selectedTemplate.requiredColumns.map(col => (
+                  <Badge key={col} className="bg-red-100 text-red-800">
+                    {col}
+                  </Badge>
+                ))}
               </div>
             </div>
-          )}
-        </DialogContent>
-      </Dialog>
+
+            <div>
+              <h3 className="font-semibold mb-2">Optional Columns:</h3>
+              <div className="flex flex-wrap gap-2">
+                {selectedTemplate.optionalColumns.map(col => (
+                  <Badge key={col} variant="outline">
+                    {col}
+                  </Badge>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <h3 className="font-semibold mb-2">Sample Data:</h3>
+              <div className="bg-gray-50 dark:bg-gray-800 p-3 rounded text-sm overflow-x-auto">
+                <pre>{JSON.stringify(selectedTemplate.sampleData, null, 2)}</pre>
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-2">
+              <Button
+                onClick={() => generateCsvTemplate(selectedTemplate)}
+                className="bg-blue-600 hover:bg-blue-700"
+              >
+                <Icon name="download" className="w-4 h-4 mr-2" />
+                Download Template
+              </Button>
+            </div>
+          </div>
+        )}
+      </SafeDialog>
     </div>
   );
 };

@@ -1,144 +1,162 @@
-// ============================================================================
-// CAREER READINESS INDEX (CRI) SERVICE
-// ============================================================================
-// This service handles all CRI-related API calls and business logic
-// 
-// MODIFICATION GUIDE:
-// - To change API endpoints: Update the supabase calls
-// - To modify calculation logic: Edit the database function instead
-// - To add new CRI features: Add methods to this class
-// - To change data structures: Update the interfaces below
-// ============================================================================
-
 import { supabase } from '../config/supabase';
 
-// ============================================================================
-// TYPE DEFINITIONS
-// ============================================================================
-// These interfaces define the data structures used throughout the CRI system
-// MODIFICATION: Update these interfaces when changing database schema
-
-/**
- * Individual dimension performance data
- * CUSTOMIZATION: Add fields here if you track additional dimension metrics
- */
-export interface CRIDimension {
-  dimension_name: string;           // Name of the skill dimension
-  raw_score: number;               // Unweighted score (0-100)
-  weighted_score: number;          // Score after applying dimension weight
-  weight: number;                  // Dimension weight (0.0-1.0)
-  questions_attempted: number;     // Number of questions attempted in this dimension
-  correct_answers: number;         // Number of correct answers in this dimension
-}
-
-/**
- * Complete CRI calculation result
- * CUSTOMIZATION: Add fields here for additional CRI metadata
- */
 export interface CRICalculation {
-  id: string;                      // Unique calculation ID
-  user_id: string;                 // User who owns this calculation
-  career_id?: string;              // Optional: Career-specific CRI
-  
-  // FORMULA RESULTS (from three-formula pipeline)
-  raw_cri: number;                 // Formula 1: Raw weighted score
-  balanced_cri: number;            // Formula 2: Balance-adjusted score  
-  final_cri: number;               // Formula 3: Final confidence-adjusted score
-  
-  // CONFIDENCE METRICS
-  confidence_percentage: number;    // Confidence based on question volume
-  assessment_integrity: number;     // Integrity based on answer patterns
-  
-  // DETAILED DATA
-  dimension_scores: Record<string, CRIDimension>; // Individual dimension breakdown
-  calculation_metadata?: any;      // Additional calculation context
-  
-  // TIMESTAMPS
-  created_at: string;              // When calculation was first created
-  updated_at: string;              // When calculation was last updated
+  id: string;
+  user_id: string;
+  career_id?: string;
+  raw_cri: number;
+  balanced_cri: number;
+  final_cri: number;
+  confidence_percentage: number;
+  assessment_integrity: number;
+  dimension_scores: Record<string, any>;
+  calculation_metadata: Record<string, any>;
+  created_at: string;
+  updated_at: string;
 }
 
-/**
- * CRI dimension configuration
- * CUSTOMIZATION: Modify this if you change the cri_config table structure
- */
+export interface CRIDimensionScore {
+  id: string;
+  user_id: string;
+  dimension_name: string;
+  raw_score: number;
+  weighted_score: number;
+  skill_count: number;
+  total_questions_attempted: number;
+  correct_answers: number;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface CRIConfig {
-  id: string;                      // Unique config ID
-  dimension_name: string;          // Name of the dimension
-  weight: number;                  // Weight in CRI calculation (0.0-1.0)
-  description: string;             // Human-readable description
+  id: string;
+  dimension_name: string;
+  weight: number;
+  description: string;
 }
-
-// ============================================================================
-// CRI SERVICE CLASS
-// ============================================================================
-// This class provides all CRI-related functionality for the frontend
-// MODIFICATION: Add new methods here for additional CRI features
 
 export class CRIService {
   
-  // ==========================================================================
-  // CORE CRI CALCULATION METHODS
-  // ==========================================================================
-  
   /**
-   * Calculate CRI for the current authenticated user
-   * This calls the database function that implements the three-formula pipeline
-   * 
-   * @param careerId - Optional career ID for career-specific CRI calculation
-   * @returns Promise<CRICalculation | null> - The calculated CRI or null if no data
-   * 
-   * CUSTOMIZATION:
-   * - To add parameters: Modify the function signature and RPC call
-   * - To change calculation logic: Edit the database function instead
-   * - To add validation: Add checks before the RPC call
+   * Get CRI configuration
    */
-  static async calculateUserCRI(careerId?: string): Promise<CRICalculation | null> {
+  static async getCRIConfig(): Promise<CRIConfig[]> {
     try {
-      // Get authenticated user
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) throw new Error('User not authenticated');
-
-      // Call the database function to calculate CRI
-      // MODIFICATION: Add additional parameters here if needed
-      const { data, error } = await supabase.rpc('calculate_user_cri', {
-        p_user_id: user.id,
-        p_career_id: careerId || null
-      });
+      const { data, error } = await supabase
+        .from('cri_config')
+        .select('*')
+        .order('weight', { ascending: false });
 
       if (error) throw error;
+      return data || [];
+    } catch (error) {
+      console.error('Error fetching CRI config:', error);
+      return [];
+    }
+  }
 
-      if (data && data.length > 0) {
-        const result = data[0];
-        
-        // Store the calculation in the database for caching
-        // MODIFICATION: Add additional metadata fields here
-        const { data: savedCalculation, error: saveError } = await supabase
-          .from('cri_calculations')
-          .upsert({
-            user_id: user.id,
-            career_id: careerId,
-            raw_cri: result.raw_cri,
-            balanced_cri: result.balanced_cri,
-            final_cri: result.final_cri,
-            confidence_percentage: result.confidence_percentage,
-            assessment_integrity: result.assessment_integrity,
-            dimension_scores: result.dimension_breakdown,
-            calculation_metadata: {
-              calculated_at: new Date().toISOString(),
-              formula_version: '1.0',                    // Track formula version for migrations
-              career_specific: !!careerId,               // Flag for career-specific calculations
-              // MODIFICATION: Add additional metadata here
-            }
-          })
-          .select()
-          .single();
+  /**
+   * Get user's latest CRI calculation
+   */
+  static async getUserCRI(userId?: string): Promise<CRICalculation | null> {
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      const targetUserId = userId || user?.id;
+      
+      if (!targetUserId) throw new Error('User not authenticated');
 
-        if (saveError) throw saveError;
-        return savedCalculation;
+      const { data, error } = await supabase
+        .from('cri_calculations')
+        .select('*')
+        .eq('user_id', targetUserId)
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      if (error && error.code !== 'PGRST116') throw error;
+      return data;
+    } catch (error) {
+      console.error('Error fetching user CRI:', error);
+      return null;
+    }
+  }
+
+  /**
+   * Calculate CRI for a user based on their assessment data
+   */
+  static async calculateUserCRI(userId?: string, careerId?: string): Promise<CRICalculation> {
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      const targetUserId = userId || user?.id;
+      
+      if (!targetUserId) throw new Error('User not authenticated');
+
+      // Get CRI configuration
+      const config = await this.getCRIConfig();
+      if (config.length === 0) {
+        throw new Error('CRI configuration not found');
       }
 
-      return null;
+      // Get user's assessment data from scorecards
+      const { data: scorecards, error: scorecardsError } = await supabase
+        .from('scorecards')
+        .select('*')
+        .eq('user_id', targetUserId)
+        .order('created_at', { ascending: false });
+
+      if (scorecardsError) throw scorecardsError;
+
+      if (!scorecards || scorecards.length === 0) {
+        throw new Error('No assessment data found for user');
+      }
+
+      // Calculate dimension scores
+      const dimensionScores = await this.calculateDimensionScores(scorecards, config);
+      
+      // Calculate raw CRI (weighted average of dimension scores)
+      const rawCRI = this.calculateRawCRI(dimensionScores, config);
+      
+      // Calculate balanced CRI (adjust for assessment breadth and depth)
+      const balancedCRI = this.calculateBalancedCRI(rawCRI, scorecards, dimensionScores);
+      
+      // Calculate final CRI (apply confidence and integrity adjustments)
+      const confidencePercentage = this.calculateConfidencePercentage(scorecards);
+      const assessmentIntegrity = this.calculateAssessmentIntegrity(scorecards);
+      const finalCRI = this.calculateFinalCRI(balancedCRI, confidencePercentage, assessmentIntegrity);
+
+      // Prepare calculation metadata
+      const calculationMetadata = {
+        total_assessments: scorecards.length,
+        unique_skills: [...new Set(scorecards.map(s => s.skill_name))].length,
+        calculation_method: 'three_stage_pipeline',
+        calculation_date: new Date().toISOString()
+      };
+
+      // Save CRI calculation
+      const criCalculation = {
+        user_id: targetUserId,
+        career_id: careerId || null,
+        raw_cri: rawCRI,
+        balanced_cri: balancedCRI,
+        final_cri: finalCRI,
+        confidence_percentage: confidencePercentage,
+        assessment_integrity: assessmentIntegrity,
+        dimension_scores: dimensionScores,
+        calculation_metadata: calculationMetadata
+      };
+
+      const { data: savedCRI, error: saveError } = await supabase
+        .from('cri_calculations')
+        .insert(criCalculation)
+        .select()
+        .single();
+
+      if (saveError) throw saveError;
+
+      // Save individual dimension scores
+      await this.saveDimensionScores(targetUserId, dimensionScores);
+
+      return savedCRI;
     } catch (error) {
       console.error('Error calculating CRI:', error);
       throw error;
@@ -146,313 +164,351 @@ export class CRIService {
   }
 
   /**
-   * Get user's latest CRI calculation from cache
-   * This retrieves stored calculations without recalculating
-   * 
-   * @param careerId - Optional career ID to filter results
-   * @returns Promise<CRICalculation | null> - Latest CRI calculation or null
-   * 
-   * CUSTOMIZATION:
-   * - To change sorting: Modify the order() clause
-   * - To add filters: Add additional where() clauses
+   * Calculate dimension scores based on assessment data
    */
-  static async getUserCRI(careerId?: string): Promise<CRICalculation | null> {
-    try {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) throw new Error('User not authenticated');
+  private static calculateDimensionScores(scorecards: any[], config: CRIConfig[]): Record<string, any> {
+    const dimensionScores: Record<string, any> = {};
 
-      const query = supabase
-        .from('cri_calculations')
-        .select('*')
-        .eq('user_id', user.id)
-        .order('updated_at', { ascending: false })  // Get most recent first
-        .limit(1);
-
-      // Add career filter if specified
-      // MODIFICATION: Add additional filters here
-      if (careerId) {
-        query.eq('career_id', careerId);
+    config.forEach(dimension => {
+      const relevantScores = this.getRelevantScoresForDimension(scorecards, dimension.dimension_name);
+      
+      if (relevantScores.length > 0) {
+        const rawScore = relevantScores.reduce((sum, score) => sum + score.overall_score, 0) / relevantScores.length;
+        const weightedScore = rawScore * dimension.weight;
+        
+        dimensionScores[dimension.dimension_name] = {
+          raw_score: rawScore,
+          weighted_score: weightedScore,
+          skill_count: [...new Set(relevantScores.map(s => s.skill_name))].length,
+          total_questions: relevantScores.reduce((sum, s) => sum + (s.total_questions || 0), 0),
+          correct_answers: relevantScores.reduce((sum, s) => sum + (s.correct_answers || 0), 0)
+        };
+      } else {
+        // No data for this dimension
+        dimensionScores[dimension.dimension_name] = {
+          raw_score: 0,
+          weighted_score: 0,
+          skill_count: 0,
+          total_questions: 0,
+          correct_answers: 0
+        };
       }
+    });
 
-      const { data, error } = await query.single();
+    return dimensionScores;
+  }
 
-      if (error && error.code !== 'PGRST116') throw error; // PGRST116 = no rows found
-      return data || null;
-    } catch (error) {
-      console.error('Error fetching user CRI:', error);
-      throw error;
+  /**
+   * Get relevant assessment scores for a specific dimension
+   */
+  private static getRelevantScoresForDimension(scorecards: any[], dimensionName: string): any[] {
+    // Map skills to dimensions based on skill type and assessment characteristics
+    const dimensionSkillMapping: Record<string, string[]> = {
+      'Problem Solving': ['algorithm', 'data-structures', 'system-design', 'debugging'],
+      'Applied Execution': ['javascript', 'python', 'java', 'react', 'node', 'sql'],
+      'Communication': ['documentation', 'code-review', 'presentation', 'collaboration'],
+      'Learning Agility': ['new-technology', 'framework-adoption', 'quick-learning'],
+      'Attention to Detail': ['testing', 'code-quality', 'debugging', 'validation'],
+      'AI Collaboration': ['ai-tools', 'prompt-engineering', 'automation', 'ai-integration']
+    };
+
+    const relevantSkills = dimensionSkillMapping[dimensionName] || [];
+    
+    return scorecards.filter(scorecard => {
+      const skillName = scorecard.skill_name?.toLowerCase() || '';
+      return relevantSkills.some(skill => skillName.includes(skill.toLowerCase()));
+    });
+  }
+
+  /**
+   * Calculate raw CRI (weighted average of dimension scores)
+   */
+  private static calculateRawCRI(dimensionScores: Record<string, any>, config: CRIConfig[]): number {
+    let totalWeightedScore = 0;
+    let totalWeight = 0;
+
+    config.forEach(dimension => {
+      const score = dimensionScores[dimension.dimension_name];
+      if (score && score.raw_score > 0) {
+        totalWeightedScore += score.weighted_score;
+        totalWeight += dimension.weight;
+      }
+    });
+
+    return totalWeight > 0 ? (totalWeightedScore / totalWeight) * 100 : 0;
+  }
+
+  /**
+   * Calculate balanced CRI (adjust for assessment breadth and depth)
+   */
+  private static calculateBalancedCRI(rawCRI: number, scorecards: any[], dimensionScores: Record<string, any>): number {
+    // Breadth factor: How many different skills/dimensions were assessed
+    const uniqueSkills = [...new Set(scorecards.map(s => s.skill_name))].length;
+    const dimensionsWithData = Object.values(dimensionScores).filter((d: any) => d.raw_score > 0).length;
+    
+    const breadthFactor = Math.min((uniqueSkills / 10) * 0.5 + (dimensionsWithData / 6) * 0.5, 1);
+    
+    // Depth factor: Quality and consistency of assessments
+    const avgScore = scorecards.reduce((sum, s) => sum + s.overall_score, 0) / scorecards.length;
+    const scoreVariance = this.calculateVariance(scorecards.map(s => s.overall_score));
+    const depthFactor = Math.min((avgScore / 100) * 0.7 + (1 - scoreVariance / 1000) * 0.3, 1);
+    
+    // Apply adjustments
+    const balancedCRI = rawCRI * (0.6 + breadthFactor * 0.2 + depthFactor * 0.2);
+    
+    return Math.min(balancedCRI, 100);
+  }
+
+  /**
+   * Calculate confidence percentage based on assessment consistency
+   */
+  private static calculateConfidencePercentage(scorecards: any[]): number {
+    if (scorecards.length === 0) return 0;
+    
+    const scores = scorecards.map(s => s.overall_score);
+    const avgScore = scores.reduce((sum, score) => sum + score, 0) / scores.length;
+    const variance = this.calculateVariance(scores);
+    
+    // Higher confidence for consistent scores and more assessments
+    const consistencyFactor = Math.max(0, 100 - variance);
+    const volumeFactor = Math.min(scorecards.length / 20, 1) * 100;
+    const scoreFactor = avgScore;
+    
+    return Math.min((consistencyFactor * 0.4 + volumeFactor * 0.3 + scoreFactor * 0.3), 100);
+  }
+
+  /**
+   * Calculate assessment integrity based on various factors
+   */
+  private static calculateAssessmentIntegrity(scorecards: any[]): number {
+    if (scorecards.length === 0) return 0;
+    
+    // Check for suspicious patterns
+    let integrityScore = 100;
+    
+    // Penalize if all scores are too similar (possible cheating)
+    const scores = scorecards.map(s => s.overall_score);
+    const variance = this.calculateVariance(scores);
+    if (variance < 10 && scores.length > 5) {
+      integrityScore -= 20; // Too consistent, suspicious
+    }
+    
+    // Penalize if scores are too high across the board
+    const avgScore = scores.reduce((sum, score) => sum + score, 0) / scores.length;
+    if (avgScore > 95 && scores.length > 3) {
+      integrityScore -= 15; // Suspiciously high scores
+    }
+    
+    // Reward normal distribution and reasonable progression
+    const hasProgression = this.hasReasonableProgression(scorecards);
+    if (hasProgression) {
+      integrityScore += 10;
+    }
+    
+    return Math.max(Math.min(integrityScore, 100), 0);
+  }
+
+  /**
+   * Calculate final CRI with confidence and integrity adjustments
+   */
+  private static calculateFinalCRI(balancedCRI: number, confidence: number, integrity: number): number {
+    // Apply confidence and integrity as multipliers
+    const confidenceMultiplier = 0.8 + (confidence / 100) * 0.2; // 0.8 to 1.0
+    const integrityMultiplier = 0.7 + (integrity / 100) * 0.3;   // 0.7 to 1.0
+    
+    const finalCRI = balancedCRI * confidenceMultiplier * integrityMultiplier;
+    
+    return Math.min(finalCRI, 100);
+  }
+
+  /**
+   * Save dimension scores to database
+   */
+  private static async saveDimensionScores(userId: string, dimensionScores: Record<string, any>): Promise<void> {
+    const dimensionRecords = Object.entries(dimensionScores).map(([dimensionName, scores]) => ({
+      user_id: userId,
+      dimension_name: dimensionName,
+      raw_score: scores.raw_score,
+      weighted_score: scores.weighted_score,
+      skill_count: scores.skill_count,
+      total_questions_attempted: scores.total_questions,
+      correct_answers: scores.correct_answers
+    }));
+
+    const { error } = await supabase
+      .from('cri_dimension_scores')
+      .insert(dimensionRecords);
+
+    if (error) {
+      console.error('Error saving dimension scores:', error);
     }
   }
 
   /**
-   * Get CRI configuration (dimensions and weights)
-   * This retrieves the current dimension setup from the database
-   * 
-   * @returns Promise<CRIConfig[]> - Array of dimension configurations
-   * 
-   * CUSTOMIZATION:
-   * - To change sorting: Modify the order() clause
-   * - To filter dimensions: Add where() clauses
+   * Check if scorecards show reasonable progression
    */
-  static async getCRIConfig(): Promise<CRIConfig[]> {
-    try {
-      const { data, error } = await supabase
-        .from('cri_config')
-        .select('*')
-        .order('weight', { ascending: false }); // Highest weight first
-
-      if (error) throw error;
-      return data || [];
-    } catch (error) {
-      console.error('Error fetching CRI config:', error);
-      throw error;
-    }
+  private static hasReasonableProgression(scorecards: any[]): boolean {
+    if (scorecards.length < 3) return true; // Not enough data to judge
+    
+    // Sort by date
+    const sortedScores = scorecards
+      .sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime())
+      .map(s => s.overall_score);
+    
+    // Check if there's some improvement over time
+    const firstHalf = sortedScores.slice(0, Math.floor(sortedScores.length / 2));
+    const secondHalf = sortedScores.slice(Math.floor(sortedScores.length / 2));
+    
+    const firstAvg = firstHalf.reduce((sum, score) => sum + score, 0) / firstHalf.length;
+    const secondAvg = secondHalf.reduce((sum, score) => sum + score, 0) / secondHalf.length;
+    
+    // Reasonable if second half is better or within reasonable range
+    return secondAvg >= firstAvg - 10;
   }
 
   /**
-   * Get CRI calculation history for the user
-   * This retrieves past CRI calculations for trend analysis
-   * 
-   * @param limit - Maximum number of records to return
-   * @returns Promise<CRICalculation[]> - Array of historical CRI calculations
-   * 
-   * CUSTOMIZATION:
-   * - To change default limit: Modify the default parameter value
-   * - To add date filtering: Add date range parameters and where clauses
+   * Calculate variance of an array of numbers
    */
-  static async getCRIHistory(limit: number = 10): Promise<CRICalculation[]> {
+  private static calculateVariance(numbers: number[]): number {
+    if (numbers.length === 0) return 0;
+    
+    const mean = numbers.reduce((sum, num) => sum + num, 0) / numbers.length;
+    const squaredDiffs = numbers.map(num => Math.pow(num - mean, 2));
+    return squaredDiffs.reduce((sum, diff) => sum + diff, 0) / numbers.length;
+  }
+
+  /**
+   * Get CRI history for a user
+   */
+  static async getCRIHistory(userId?: string): Promise<CRICalculation[]> {
     try {
       const { data: { user } } = await supabase.auth.getUser();
-      if (!user) throw new Error('User not authenticated');
+      const targetUserId = userId || user?.id;
+      
+      if (!targetUserId) throw new Error('User not authenticated');
 
       const { data, error } = await supabase
         .from('cri_calculations')
         .select('*')
-        .eq('user_id', user.id)
-        .order('created_at', { ascending: false }) // Most recent first
-        .limit(limit);
+        .eq('user_id', targetUserId)
+        .order('created_at', { ascending: false });
 
       if (error) throw error;
       return data || [];
     } catch (error) {
       console.error('Error fetching CRI history:', error);
-      throw error;
+      return [];
     }
   }
 
-  // ==========================================================================
-  // CRI ANALYSIS AND INSIGHTS METHODS
-  // ==========================================================================
+  /**
+   * Get dimension scores for a user
+   */
+  static async getDimensionScores(userId?: string): Promise<CRIDimensionScore[]> {
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      const targetUserId = userId || user?.id;
+      
+      if (!targetUserId) throw new Error('User not authenticated');
+
+      const { data, error } = await supabase
+        .from('cri_dimension_scores')
+        .select('*')
+        .eq('user_id', targetUserId)
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+      return data || [];
+    } catch (error) {
+      console.error('Error fetching dimension scores:', error);
+      return [];
+    }
+  }
 
   /**
-   * Get CRI insights and recommendations based on score
-   * This provides user-friendly interpretation of CRI scores
-   * 
-   * @param cri - The CRI calculation to analyze
-   * @returns Object with level, color, message, and recommendations
-   * 
-   * CUSTOMIZATION:
-   * - To change score thresholds: Modify the if/else conditions
-   * - To add new levels: Add additional conditions
-   * - To customize messages: Edit the return objects
-   * - To add more recommendations: Expand the recommendations arrays
+   * Get insights based on CRI score
    */
   static getCRIInsights(cri: CRICalculation): {
     level: string;
-    color: string;
     message: string;
+    color: string;
     recommendations: string[];
   } {
     const score = cri.final_cri;
-    
-    // EXPERT LEVEL (90-100)
-    // MODIFICATION: Change threshold from 90 to adjust expert level
-    if (score >= 90) {
+
+    if (score >= 85) {
       return {
-        level: 'Expert',
-        color: 'text-green-600',
-        message: 'Exceptional career readiness! You\'re ready for senior roles.',
+        level: 'Exceptional',
+        color: 'bg-green-100 text-green-800',
+        message: 'Outstanding career readiness — top-tier candidate.',
         recommendations: [
-          'Consider leadership or mentoring opportunities',
-          'Explore advanced specializations',
-          'Share knowledge through teaching or writing',
-          // MODIFICATION: Add more expert-level recommendations here
+          'Start applying for senior/lead roles',
+          'Consider mentoring others',
+          'Build your professional brand'
         ]
       };
-    } 
-    // ADVANCED LEVEL (75-89)
-    // MODIFICATION: Change threshold from 75 to adjust advanced level
-    else if (score >= 75) {
+    } else if (score >= 70) {
       return {
-        level: 'Advanced',
-        color: 'text-blue-600',
-        message: 'Strong career readiness. You\'re well-prepared for most roles.',
+        level: 'Strong',
+        color: 'bg-blue-100 text-blue-800',
+        message: 'Great career readiness — well-positioned for most roles.',
         recommendations: [
-          'Focus on specialized skills for your target role',
-          'Build leadership and communication skills',
-          'Consider contributing to open source projects',
-          // MODIFICATION: Add more advanced-level recommendations here
+          'Focus on breadth across more skill areas',
+          'Take on stretch assignments',
+          'Deepen expertise in 1-2 key areas'
         ]
       };
-    } 
-    // INTERMEDIATE LEVEL (60-74)
-    // MODIFICATION: Change threshold from 60 to adjust intermediate level
-    else if (score >= 60) {
-      return {
-        level: 'Intermediate',
-        color: 'text-yellow-600',
-        message: 'Good foundation with room for improvement.',
-        recommendations: [
-          'Practice more complex problem-solving scenarios',
-          'Improve weaker skill areas',
-          'Build a portfolio of practical projects',
-          // MODIFICATION: Add more intermediate-level recommendations here
-        ]
-      };
-    } 
-    // DEVELOPING LEVEL (40-59)
-    // MODIFICATION: Change threshold from 40 to adjust developing level
-    else if (score >= 40) {
+    } else if (score >= 55) {
       return {
         level: 'Developing',
-        color: 'text-orange-600',
-        message: 'Building skills but need more practice.',
+        color: 'bg-yellow-100 text-yellow-800',
+        message: 'Good foundation — targeted practice will accelerate growth.',
         recommendations: [
-          'Focus on fundamental concepts',
-          'Complete more practice questions',
-          'Seek mentorship or structured learning',
-          // MODIFICATION: Add more developing-level recommendations here
+          'Identify your weakest dimensions',
+          'Complete more practice assessments',
+          'Focus on applied execution skills'
         ]
       };
-    } 
-    // BEGINNER LEVEL (0-39)
-    else {
+    } else {
       return {
-        level: 'Beginner',
-        color: 'text-red-600',
-        message: 'Early stage - focus on building core skills.',
+        level: 'Building',
+        color: 'bg-red-100 text-red-800',
+        message: 'Early stage — consistent practice will build your index.',
         recommendations: [
-          'Start with beginner-level courses',
-          'Practice basic concepts regularly',
-          'Join study groups or communities',
-          // MODIFICATION: Add more beginner-level recommendations here
+          'Start with foundational skill assessments',
+          'Set a weekly practice schedule',
+          'Focus on one skill area at a time'
         ]
       };
     }
-  }
-
-  /**
-   * Format CRI score for display
-   * This provides consistent score formatting across the application
-   * 
-   * @param score - The CRI score to format
-   * @returns Formatted score string
-   * 
-   * CUSTOMIZATION:
-   * - To change format: Modify the return statement
-   * - To add decimal places: Change Math.round to toFixed()
-   */
-  static formatCRIScore(score: number): string {
-    // MODIFICATION: Change this format as needed (e.g., return score.toFixed(1) for decimals)
-    return `${Math.round(score)}/100`;
   }
 
   /**
    * Analyze dimension performance to identify strengths and weaknesses
-   * This helps users understand their skill balance
-   * 
-   * @param dimensionScores - Object containing all dimension scores
-   * @returns Analysis object with strongest/weakest dimensions and balance info
-   * 
-   * CUSTOMIZATION:
-   * - To change number of top/bottom dimensions: Modify slice() parameters
-   * - To adjust balance threshold: Change the 0.4 multiplier
-   * - To add more analysis: Expand the return object
    */
-  static analyzeDimensionPerformance(dimensionScores: Record<string, CRIDimension>): {
+  static analyzeDimensionPerformance(dimensionScores: Record<string, any>): {
     strongest: string[];
     weakest: string[];
     balanced: boolean;
   } {
-    const dimensions = Object.entries(dimensionScores);
-    const sortedByScore = dimensions.sort((a, b) => b[1].raw_score - a[1].raw_score);
-    
-    // Get top and bottom performing dimensions
-    // MODIFICATION: Change slice parameters to get more/fewer dimensions
-    const strongest = sortedByScore.slice(0, 2).map(([name]) => name);
-    const weakest = sortedByScore.slice(-2).map(([name]) => name);
-    
-    // Check if performance is balanced
-    // MODIFICATION: Adjust the 0.4 threshold for balance detection
-    const highestScore = sortedByScore[0][1].raw_score;
-    const lowestScore = sortedByScore[sortedByScore.length - 1][1].raw_score;
-    const balanced = lowestScore >= (highestScore * 0.4); // Lowest must be at least 40% of highest
-    
-    return { strongest, weakest, balanced };
-  }
-
-  // ==========================================================================
-  // UTILITY AND HELPER METHODS
-  // ==========================================================================
-
-  /**
-   * Validate CRI calculation data
-   * This ensures CRI data meets expected criteria
-   * 
-   * @param cri - CRI calculation to validate
-   * @returns Boolean indicating if data is valid
-   * 
-   * CUSTOMIZATION: Add additional validation rules as needed
-   */
-  static validateCRIData(cri: CRICalculation): boolean {
-    // Basic validation checks
-    // MODIFICATION: Add more validation rules here
-    return (
-      cri.final_cri >= 0 && cri.final_cri <= 100 &&
-      cri.confidence_percentage >= 0 && cri.confidence_percentage <= 100 &&
-      cri.assessment_integrity >= 0 && cri.assessment_integrity <= 100 &&
-      Object.keys(cri.dimension_scores).length > 0
-    );
-  }
-
-  /**
-   * Calculate CRI trend from historical data
-   * This shows if CRI is improving, declining, or stable
-   * 
-   * @param history - Array of historical CRI calculations
-   * @returns Trend analysis object
-   * 
-   * CUSTOMIZATION: Modify trend calculation logic as needed
-   */
-  static calculateCRITrend(history: CRICalculation[]): {
-    trend: 'improving' | 'declining' | 'stable';
-    change: number;
-    period: string;
-  } {
-    if (history.length < 2) {
-      return { trend: 'stable', change: 0, period: 'insufficient data' };
+    const entries = Object.entries(dimensionScores);
+    if (entries.length === 0) {
+      return { strongest: [], weakest: [], balanced: true };
     }
 
-    const latest = history[0].final_cri;
-    const previous = history[1].final_cri;
-    const change = latest - previous;
+    const sorted = entries
+      .map(([name, data]) => ({ name, score: data?.raw_score || 0 }))
+      .sort((a, b) => b.score - a.score);
 
-    // MODIFICATION: Adjust threshold for trend detection
-    const threshold = 2; // Minimum change to be considered a trend
-
-    let trend: 'improving' | 'declining' | 'stable';
-    if (change > threshold) {
-      trend = 'improving';
-    } else if (change < -threshold) {
-      trend = 'declining';
-    } else {
-      trend = 'stable';
-    }
+    const scores = sorted.map(d => d.score);
+    const mean = scores.reduce((a, b) => a + b, 0) / scores.length;
+    const variance = scores.reduce((sum, s) => sum + Math.pow(s - mean, 2), 0) / scores.length;
+    const balanced = Math.sqrt(variance) < 15;
 
     return {
-      trend,
-      change: Math.abs(change),
-      period: `since ${new Date(history[1].created_at).toLocaleDateString()}`
+      strongest: sorted.slice(0, 2).map(d => d.name),
+      weakest: sorted.slice(-2).map(d => d.name).reverse(),
+      balanced
     };
   }
-}
+}

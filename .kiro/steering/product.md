@@ -1,3 +1,7 @@
+---
+inclusion: manual
+---
+
 # Product Guidelines
 
 ## Production System Requirements

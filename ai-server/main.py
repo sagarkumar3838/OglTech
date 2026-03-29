@@ -55,16 +55,21 @@ class RecommendationRequest(BaseModel):
     skill_level: str
     weak_areas: List[str]
 
+class GenerateQuestionRequest(BaseModel):
+    skill: str
+    level: str
+    count: int = 5
+
 # -------------------------------------------------------------
 # Core AI Dispatcher (Fallback Logic)
 # -------------------------------------------------------------
-async def dispatch_to_llm(system_prompt: str, user_prompt: str, json_mode: bool = False) -> str:
+async def dispatch_to_llm(system_prompt: str, user_prompt: str, json_mode: bool = False) -> Dict[str, Any]:
     """
-    Attempts to hit Groq first (due to speed and generous rate limits).
-    If Groq hits a 429 rate limit or fails, falls back to Google Gemini automatically.
+    Attempts to hit Groq first. Falls back to Gemini.
+    Returns a dict with {"content": str, "usage": dict, "provider": str}
     """
     
-    # 1. Try Groq (Llama 3 70B)
+    # 1. Try Groq
     if GROQ_API_KEY:
         try:
             logger.info("Attempting inference via Groq...")
@@ -79,32 +84,47 @@ async def dispatch_to_llm(system_prompt: str, user_prompt: str, json_mode: bool 
                 temperature=0.2 if json_mode else 0.7,
                 response_format={"type": "json_object"} if json_mode else {"type": "text"}
             )
-            return completion.choices[0].message.content
+            
+            return {
+                "content": completion.choices[0].message.content,
+                "provider": "groq",
+                "usage": {
+                    "prompt_tokens": completion.usage.prompt_tokens,
+                    "completion_tokens": completion.usage.completion_tokens,
+                    "total_tokens": completion.usage.total_tokens
+                }
+            }
         except Exception as e:
             logger.warning(f"Groq inference failed: {e}. Falling back to Gemini.")
             
-    # 2. Fallback to Gemini (1.5 Flash)
+    # 2. Fallback to Gemini
     if GEMINI_API_KEY:
         try:
             logger.info("Attempting inference via Google Gemini...")
             genai.configure(api_key=GEMINI_API_KEY)
             
-            generation_config = genai.GenerationConfig(
-                temperature=0.2 if json_mode else 0.7,
-            )
-            
-            # Gemini strictly expects content format
             model = genai.GenerativeModel(
                 model_name="gemini-1.5-flash",
-                generation_config=generation_config,
                 system_instruction=system_prompt
             )
             
             response = await model.generate_content_async(user_prompt)
-            return response.text
+            
+            # Gemini usage metadata
+            usage = {
+                "prompt_tokens": response.usage_metadata.prompt_token_count,
+                "completion_tokens": response.usage_metadata.candidates_token_count,
+                "total_tokens": response.usage_metadata.total_token_count
+            }
+            
+            return {
+                "content": response.text,
+                "provider": "gemini",
+                "usage": usage
+            }
         except Exception as e:
             logger.error(f"Gemini inference failed: {e}")
-            raise HTTPException(status_code=503, detail="All AI providers failed or are rate limited.")
+            raise HTTPException(status_code=503, detail="All AI providers failed.")
             
     raise HTTPException(status_code=500, detail="No AI API Keys configured.")
 
@@ -141,36 +161,31 @@ async def evaluate_code(req: CodeEvaluationRequest):
     system_prompt = """
     You are an expert Staff Software Engineer reviewing code. You must respond in STRICT JSON matching this format:
     {
-       "score": 85, // out of 100
+       "score": 85,
        "time_complexity": "O(N)",
        "space_complexity": "O(1)",
-       "feedback": "Your code is clean and handles edge cases well.",
-       "suggestions": ["Consider replacing the list with a set for O(1) lookups."]
+       "feedback": "Your code is clean.",
+       "suggestions": ["Suggestion 1"]
     }
     """
     
-    user_prompt = f"""
-    Problem Statement: {req.problem_statement}
-    Language: {req.language}
-    Time Spent: {req.time_spent_seconds} seconds
+    user_prompt = f"Problem: {req.problem_statement}\nCode: {req.code}"
     
-    Code to evaluate:
-    ```
-    {req.code}
-    ```
-    """
+    result = await dispatch_to_llm(system_prompt, user_prompt, json_mode=True)
+    content = result["content"]
     
-    response_text = await dispatch_to_llm(system_prompt, user_prompt, json_mode=True)
-    
-    # Strip markdown if Gemini returns JSON wrapped in ```json ... ```
-    if response_text.startswith("```json"):
-        response_text = response_text.replace("```json", "").replace("```", "").strip()
+    if content.startswith("```json"):
+        content = content.replace("```json", "").replace("```", "").strip()
         
     try:
-        return json.loads(response_text)
+        parsed = json.loads(content)
+        return {
+            "evaluation": parsed,
+            "usage": result["usage"],
+            "provider": result["provider"]
+        }
     except Exception as e:
-        logger.error(f"Failed to parse LLM JSON: {response_text}")
-        raise HTTPException(status_code=500, detail="LLM returned invalid JSON.")
+        raise HTTPException(status_code=500, detail="Invalid JSON from LLM")
 
 @app.post("/api/ai/recommendations")
 async def get_recommendations(req: RecommendationRequest):
@@ -190,15 +205,51 @@ async def get_recommendations(req: RecommendationRequest):
     
     user_prompt = f"Skill Level: {req.skill_level}\nWeak Areas: {', '.join(req.weak_areas)}"
     
-    response_text = await dispatch_to_llm(system_prompt, user_prompt, json_mode=True)
+    result = await dispatch_to_llm(system_prompt, user_prompt, json_mode=True)
+    content = result["content"]
     
-    if response_text.startswith("```json"):
-        response_text = response_text.replace("```json", "").replace("```", "").strip()
+    if content.startswith("```json"):
+        content = content.replace("```json", "").replace("```", "").strip()
         
     try:
-        return json.loads(response_text)
+        return json.loads(content)
     except Exception:
         raise HTTPException(status_code=500, detail="LLM returned invalid JSON.")
+
+@app.post("/api/ai/generate-questions")
+async def generate_questions(req: GenerateQuestionRequest):
+    system_prompt = f"""
+    You are an AI assessment generator. Generate {req.count} multiple-choice questions for {req.skill} at {req.level} level.
+    You MUST respond in STRICT JSON matching this format:
+    {{
+       "questions": [
+          {{
+             "question_text": "What is...?",
+             "option_a": "Choice 1",
+             "option_b": "Choice 2",
+             "option_c": "Choice 3",
+             "option_d": "Choice 4",
+             "correct_answer": "A",
+             "explanation": "Because...",
+             "difficulty": "{req.level}",
+             "category": "{req.skill}"
+          }}
+       ]
+    }}
+    """
+    
+    user_prompt = f"Generate {req.count} {req.level} questions for {req.skill}."
+    
+    result = await dispatch_to_llm(system_prompt, user_prompt, json_mode=True)
+    content = result["content"]
+    
+    if content.startswith("```json"):
+        content = content.replace("```json", "").replace("```", "").strip()
+        
+    try:
+        return json.loads(content)
+    except Exception:
+        raise HTTPException(status_code=500, detail="Failed to generate valid JSON questions.")
 
 if __name__ == "__main__":
     import uvicorn

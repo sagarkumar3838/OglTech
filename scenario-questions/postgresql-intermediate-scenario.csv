@@ -1,0 +1,2 @@
+title,scenario_text,difficulty,skill_name,ai_grading_rubric
+Identifying Bloated Tables,The PostgreSQL disk usage has spiked to 90% even though the number of new records is low. You suspect 'Dead Tuples' are occupying space because VACUUM isn't keeping up. Identify the bloated tables and fixing the issue without a full maintenance window.,"intermediate","postgresql","{""requires_mentioning"": [""pg_stat_user_tables"", ""Dead Tuples"", ""Autovacuum settings""], ""bonus_points"": ""pg_repack tool"", ""deduct_points_if"": [""Suggesting simple DELETE instead of VACUUM""]}"

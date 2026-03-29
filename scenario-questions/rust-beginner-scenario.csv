@@ -1,0 +1,2 @@
+title,scenario_text,difficulty,skill_name,ai_grading_rubric
+Ownership and Borrowing Error,A new Rust developer is trying to print a String twice, but the compiler says 'value borrowed here after move'. Explain the concept of ownership and how to fix this using references (&).,"beginner","rust","{""requires_mentioning"": [""Ownership"", ""Moving vs Borrowing"", ""References (&)""], ""bonus_points"": ""Clone() method"", ""deduct_points_if"": [""Suggesting using 'unsafe' block to fix it""]}"

@@ -58,7 +58,7 @@ export const ShimmerButton = ({
         }}
         className="opacity-0 transition-opacity duration-300 hover:opacity-100"
       />
-      <style jsx>{`
+      <style>{`
         @keyframes shimmer {
           0% {
             transform: translateX(-100%);

@@ -9,9 +9,13 @@ import careerRoutes from './routes/careers';
 import adminRoutes from './routes/admin';
 import progressRoutes from './routes/progress';
 import aiChatRoutes from './routes/aiChat';
+import aiEvaluationRoutes from './routes/aiEvaluation';
+import { supabase } from './config/supabase';
 
-// Load environment variables
-dotenv.config();
+import path from 'path';
+
+// Load environment variables from root .env (two levels up from server/src/)
+dotenv.config({ path: path.resolve(__dirname, '../../..', '.env') });
 
 const app = express();
 const PORT = process.env.PORT || 5001;
@@ -53,23 +57,27 @@ app.use('/api/scorecards', scorecardRoutes);
 app.use('/api/careers', careerRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/progress', progressRoutes);
+app.use('/api/ai-evaluation', aiEvaluationRoutes);
 app.use('/api', aiChatRoutes);
 
-// Health check endpoint
-app.get('/api/health', (req: Request, res: Response) => {
-  res.json({ 
-    status: 'ok', 
-    timestamp: new Date().toISOString(),
-    version: '2.0.0',
-    environment: process.env.NODE_ENV || 'development',
-    features: {
-      rag: true,
-      multipleAIProviders: true,
-      rateLimiting: true,
-      questionBank: true,
-      progressTracking: true
-    }
-  });
+// Health Check & Monitoring
+app.get('/api/health', async (req: Request, res: Response) => {
+  try {
+    const { error } = await supabase.from('ai_eval_scoring_config').select('id').limit(1);
+    const dbStatus = error ? 'DOWN' : 'UP';
+    
+    res.json({
+      status: 'UP',
+      timestamp: new Date().toISOString(),
+      services: {
+        database: dbStatus,
+        server: 'UP'
+      },
+      environment: process.env.NODE_ENV || 'development'
+    });
+  } catch (err) {
+    res.status(500).json({ status: 'ERROR', error: (err as any).message });
+  }
 });
 
 // Root endpoint

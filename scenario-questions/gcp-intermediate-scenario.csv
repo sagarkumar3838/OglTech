@@ -1,0 +1,2 @@
+title,scenario_text,difficulty,skill_name,ai_grading_rubric
+Preemptible VM Termination,Your batch processing job on Google Compute Engine is failing because the VMs keep shutting down every few hours. You are using Preemptible VMs to save costs. How do you make your application resilient to these sudden shutdowns?,"intermediate","gcp","{""requires_mentioning"": [""Shutdown Scripts"", ""Checkpointing"", ""Managed Instance Groups (MIGs)""], ""bonus_points"": ""Spot VMs"", ""deduct_points_if"": [""Suggesting switching to standard VMs immediately (ignores cost)""]}"

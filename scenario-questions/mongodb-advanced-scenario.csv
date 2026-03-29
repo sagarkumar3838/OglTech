@@ -1,0 +1,2 @@
+title,scenario_text,difficulty,skill_name,ai_grading_rubric
+Sharding Strategy Failure,Your MongoDB cluster is experiencing a massive write bottleneck on a single shard despite having 5 shards active. You suspect a poor choice of Shard Key is causing 'Jumbo Chunks' and uneven data distribution. Describe how you would fix the distribution.,"advanced","mongodb","{""requires_mentioning"": [""Hashed Shard Key"", ""Cardinality check"", ""Refining Shard Key""], ""bonus_points"": ""Mentioning balancer settings"", ""deduct_points_if"": [""Suggesting vertical scaling only""]}"

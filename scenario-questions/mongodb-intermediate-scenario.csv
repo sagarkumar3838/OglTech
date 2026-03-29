@@ -1,0 +1,2 @@
+title,scenario_text,difficulty,skill_name,ai_grading_rubric
+Partial Update Gone Wrong,A food delivery app needs to update only the 'status' and 'deliveryTime' of an order document without overwriting the entire 'customerInfo' object. Currently, developers are using a method that replaces the whole document, accidentally deleting customer notes.,"intermediate","mongodb","{""requires_mentioning"": [""$set operator"", ""updateOne()"", ""Atomic updates""], ""bonus_points"": ""upsert: true usage"", ""deduct_points_if"": [""Suggesting save() which replaces document""]}"

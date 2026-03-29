@@ -1,0 +1,2 @@
+title,scenario_text,difficulty,skill_name,ai_grading_rubric
+ListView Performance,Your Flutter app is lagging when scrolling through a list of 1,000 products. You are currently using a 'Column' inside a 'SingleChildScrollView'. Identify the correct widget constructor to use for long lists.,"intermediate","flutter","{""requires_mentioning"": [""ListView.builder"", ""Lazy loading / recycling"", ""O(n) vs O(1) rendering""], ""bonus_points"": ""itemExtent"", ""deduct_points_if"": [""Suggesting decreasing the image quality as the first fix""]}"

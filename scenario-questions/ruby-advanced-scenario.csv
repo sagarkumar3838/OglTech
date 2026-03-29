@@ -1,0 +1,2 @@
+title,scenario_text,difficulty,skill_name,ai_grading_rubric
+N+1 Queries in Active Record,A Rails application is slow because it is executing 101 SQL queries to load 100 books and their respective authors. Identify the Active Record method that enables 'Eager Loading' to fix this performance issue.,"advanced","ruby","{""requires_mentioning"": [""Eager Loading"", ""includes() method"", ""N+1 Query problem""], ""bonus_points"": ""bullet gem"", ""deduct_points_if"": [""Suggesting RAW SQL Joins as the only solution""]}"
