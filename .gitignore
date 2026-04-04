@@ -55,3 +55,25 @@ OllamaSetup.exe
 # ── Docs that contain keys/setup info ────────────────────────
 FREE_AI_MODELS.md
 SETUP_AI_CHAT.md
+
+# ── Root-level operational/debug markdown files ──────────────
+# Keep README.md and docs inside src/ or .github/
+# Ignore the hundreds of FIX_, DIAGNOSE_, ACTION_, etc. files
+/ACTION_*.md
+/FIX_*.md
+/DIAGNOSE_*.md
+/DEBUG_*.md
+/CHECK_*.md
+/DEPLOY_*.md
+/SETUP_*.md
+/UPLOAD_*.md
+/VERIFY_*.md
+/RUN_*.md
+/START_*.md
+/QUICK_*.md
+/COMPLETE_*.md
+/FINAL_*.md
+/URGENT_*.md
+/EMERGENCY_*.md
+/STEP*.md
+/DO_THIS*.md
