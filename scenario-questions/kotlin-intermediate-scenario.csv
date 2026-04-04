@@ -1,2 +1,0 @@
-title,scenario_text,difficulty,skill_name,ai_grading_rubric
-Coroutine for Image Loading,Your Android app UI freezes for 2 seconds when loading images from a local cache. Explain how to use Kotlin Coroutines ('withContext' and 'Dispatchers') to move the heavy load off the Main Thread.,"intermediate","kotlin","{""requires_mentioning"": [""Coroutines"", ""Dispatchers.IO / Default"", ""withContext""], ""bonus_points"": ""suspend function"", ""deduct_points_if"": [""Using Thread.sleep on the main thread""]}"

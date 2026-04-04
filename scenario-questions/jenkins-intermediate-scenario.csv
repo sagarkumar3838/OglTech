@@ -1,2 +1,0 @@
-title,scenario_text,difficulty,skill_name,ai_grading_rubric
-Jenkinsfile Sandbox Security,A developer is trying to use 'java.io.File' in a Jenkins Pipeline (Groovy) to read a sensitive config on the master node, but the build fails with a 'RejectedAccessException'. Explain how to safely handle this.,"intermediate","jenkins","{""requires_mentioning"": [""Script Approval"", ""In-process Script Approval"", ""Shared Libraries""], ""bonus_points"": ""@NonCPS"", ""deduct_points_if"": [""Disabling all security features""]}"

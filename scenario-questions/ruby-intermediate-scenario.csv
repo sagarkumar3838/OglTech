@@ -1,2 +1,0 @@
-title,scenario_text,difficulty,skill_name,ai_grading_rubric
-Metaprogramming Conflict,You just added a gem that uses 'method_missing' to provide dynamic methods. It is interfering with your own custom 'method_missing' implementation in the same model. Explain how to use 'super' correctly to solve the conflict.,"intermediate","ruby","{""requires_mentioning"": [""method_missing"", ""respond_to_missing?"", ""super keyword""], ""bonus_points"": ""define_method for performance"", ""deduct_points_if"": [""Suggesting removing the gem entirely""]}"

@@ -1,2 +1,0 @@
-title,scenario_text,difficulty,skill_name,ai_grading_rubric
-Data Class with Nullability,You are parsing JSON in Kotlin. Some fields like 'middle_name' can be null. Show how to define a 'User' data class in Kotlin that handles this nullability correctly to prevent NullPointerExceptions.,"beginner","kotlin","{""requires_mentioning"": [""Data Class"", ""Nullable types (?)"", ""Null safety""], ""bonus_points"": ""Default values"", ""deduct_points_if"": [""Setting values to empty string instead of null""]}"

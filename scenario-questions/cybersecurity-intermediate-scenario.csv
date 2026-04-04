@@ -1,2 +1,0 @@
-title,scenario_text,difficulty,skill_name,ai_grading_rubric
-Cross-Site Scripting (XSS),A user found they can inject <script>alert(1)</script> into their own profile name, which executes when other users view their profile. Explain the difference between Stored and Reflected XSS and how to sanitize input.,"intermediate","cybersecurity","{""requires_mentioning"": [""Stored XSS"", ""Input Sanitization / Escaping"", ""Content Security Policy (CSP)""], ""bonus_points"": ""HttpOnly cookies"", ""deduct_points_if"": [""Suggesting only banning the user account""]}"

@@ -1,2 +1,0 @@
-title,scenario_text,difficulty,skill_name,ai_grading_rubric
-Sealed Classes for State Management,You are building a screen that can be in 'Loading', 'Success(data)', or 'Error(msg)' states. Explain why Kotlin 'Sealed Classes' are superior to simple Enums for representing these complex UI states.,"advanced","kotlin","{""requires_mentioning"": [""Sealed Classes"", ""When expression"", ""Exhaustive checks""], ""bonus_points"": ""Generic data types"", ""deduct_points_if"": [""Suggesting integer constants for state""]}"

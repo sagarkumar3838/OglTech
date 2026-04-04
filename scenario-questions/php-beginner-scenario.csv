@@ -1,2 +1,0 @@
-title,scenario_text,difficulty,skill_name,ai_grading_rubric
-Form Data Not Appearing,A beginner PHP developer created a simple HTML form and a 'process.php' file. However, the '$_POST' array is empty when the form is submitted. Identify the missing attribute in the HTML '<form>' tag.,"beginner","php","{""requires_mentioning"": [""method='POST'"", ""name attribute"", ""action attribute""], ""bonus_points"": ""enctype for files"", ""deduct_points_if"": [""Suggesting using GET instead""]}"

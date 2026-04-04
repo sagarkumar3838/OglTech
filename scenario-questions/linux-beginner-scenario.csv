@@ -1,2 +1,0 @@
-title,scenario_text,difficulty,skill_name,ai_grading_rubric
-Forgotten Root Password,You are the administrator of a Linux server. You have forgotten the root password and need to gain access to reset it without losing any data on the hard drive. You have physical access to the machine.,"beginner","linux","{""requires_mentioning"": [""GRUB boot menu"", ""Single User Mode / recovery mode"", ""passwd command""], ""bonus_points"": ""chroot"", ""deduct_points_if"": [""Suggesting a full OS reinstall""]}"

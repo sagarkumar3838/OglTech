@@ -1,2 +1,0 @@
-title,scenario_text,difficulty,skill_name,ai_grading_rubric
-Mixins for Code Reuse,You have several classes that need 'Logging' and 'Validation' capabilities, but Dart doesn't support multiple inheritance. Explain how 'Mixins' solve this problem and show the 'with' keyword usage.,"advanced","dart","{""requires_mentioning"": [""Mixins"", ""with keyword"", ""Code reuse without inheritance""], ""bonus_points"": ""on keyword to restrict mixin"", ""deduct_points_if"": [""Suggesting deep inheritance hierarchies""]}"

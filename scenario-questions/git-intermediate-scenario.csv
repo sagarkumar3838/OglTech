@@ -1,2 +1,0 @@
-title,scenario_text,difficulty,skill_name,ai_grading_rubric
-Detached HEAD State,After checking out a specific commit hash to debug a bug, a developer realizes they are in 'Detached HEAD' state and their new commits are not on any branch. How do they save their work back to the 'main' branch safely?,"intermediate","git","{""requires_mentioning"": [""git branch <new-branch>"", ""git checkout -b"", ""Merging back to main""], ""bonus_points"": ""git reflog"", ""deduct_points_if"": [""Suggesting deleting the folder and re-cloning""]}"

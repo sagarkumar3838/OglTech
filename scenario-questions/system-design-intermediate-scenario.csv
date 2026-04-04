@@ -1,2 +1,0 @@
-title,scenario_text,difficulty,skill_name,ai_grading_rubric
-Caching Strategy for News,Your news website gets 1 million hits per hour, but the homepage only updates once every 10 minutes. The database is struggling to keep up. Explain where you would place the cache and what the 'Expiration' time should be.,"intermediate","system-design","{""requires_mentioning"": [""Redis / Memcached"", ""CDN caching"", ""TTL (Time To Live)"", ""Cache Invalidation""], ""bonus_points"": ""Cache-Aside pattern"", ""deduct_points_if"": [""Suggesting making the DB bigger as first fix""]}"

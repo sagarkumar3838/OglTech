@@ -1,2 +1,0 @@
-title,scenario_text,difficulty,skill_name,ai_grading_rubric
-Player Movement Script,You are writing a C# script for a Unity game to move a character. The player moves too fast when moving diagonally because you are adding the horizontal and vertical vectors. How do you fix this?,"beginner","unity","{""requires_mentioning"": [""Normalize vector"", ""Vector3.normalized"", ""Time.deltaTime""], ""bonus_points"": ""Input.GetAxis"", ""deduct_points_if"": [""Adding vectors without normalization (diagonal speed glitch)""]}"

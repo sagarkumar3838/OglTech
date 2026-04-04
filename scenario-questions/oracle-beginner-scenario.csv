@@ -1,2 +1,0 @@
-title,scenario_text,difficulty,skill_name,ai_grading_rubric
-User Login Locking,You are an Oracle Database operator. A user called 'HR_SYSTEM' is getting locked every hour despite typing the correct password. You need to identify if there are too many failed login attempts or if the profile settings are causing the lock.,"beginner","oracle","{""requires_mentioning"": [""DBA_USERS table"", ""ACCOUNT UNLOCK"", ""ALTER USER""], ""bonus_points"": ""Checking DBA_PROFILES"", ""deduct_points_if"": [""Deleting the user""]}"

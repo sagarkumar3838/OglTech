@@ -1,2 +1,0 @@
-title,scenario_text,difficulty,skill_name,ai_grading_rubric
-Missing appsettings.json,A .NET Core Web API works fine on your local machine but throws a 'System.IO.FileNotFoundException' as soon as it is deployed to the production server. Explain how to check the file publish settings.,"beginner","dotnet","{""requires_mentioning"": [""Copy to Output Directory"", ""bin folder"", ""Publish profile""], ""bonus_points"": ""Environment variables"", ""deduct_points_if"": [""Deleting the file and recreating manually on server""]}"

@@ -1,2 +1,0 @@
-title,scenario_text,difficulty,skill_name,ai_grading_rubric
-Data Guard Failover Crisis,A banking production database in Mumbai went down. Your standby database in Delhi is ready but not synchronized. You need to decide between a Switchover (data loss 0) and a Failover (potential data loss) while maintaining banking regulations.,"advanced","oracle","{""requires_mentioning"": [""Data Guard"", ""Broker switchover"", ""Redo logs""], ""bonus_points"": ""Mentioning Maximum Protection mode"", ""deduct_points_if"": [""Ignoring backup validation before failover""]}"

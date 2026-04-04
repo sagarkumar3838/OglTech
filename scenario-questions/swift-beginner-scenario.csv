@@ -1,2 +1,0 @@
-title,scenario_text,difficulty,skill_name,ai_grading_rubric
-Optional Unwrapping,You are fetching a user's birthdate from a database. The value is an Optional String (String?). Explain how to safely unwrap this value using 'if let' or 'guard let' before assigning it to a label.,"beginner","swift","{""requires_mentioning"": [""Optional Unwrapping"", ""if let / guard let"", ""nil check""], ""bonus_points"": ""Nil Coalescing (??)"", ""deduct_points_if"": [""Suggesting forced unwrapping (!)""]}"

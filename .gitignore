@@ -1,31 +1,57 @@
 node_modules/
+
+# ── Environment files ────────────────────────────────────────
 .env
 .env.local
 .env.free
 .env.localhost
+.env.ai-providers
+.env.ai-eval.example
 functions/.env
+**/.env
+**/.env.local
+**/.env.production
+**/.env.staging
+**/.env.*.local
+**/.env.*
+
+# ── Question data (proprietary — do not expose) ──────────────
+*.csv
+questions/
+questions-fixed/
+scenario-questions/
+coding-questions/
+
+# ── Build output ─────────────────────────────────────────────
 dist/
 build/
+client/dist/
+server/dist/
+
+# ── Firebase ─────────────────────────────────────────────────
 .firebase/
 firebase-debug.log
 firestore-debug.log
+
+# ── Logs ─────────────────────────────────────────────────────
 *.log
+logs/
+
+# ── OS files ─────────────────────────────────────────────────
 .DS_Store
+Thumbs.db
 
-# Exclude files that might contain API keys
-**/config/env.ts
-**/config/firebase.ts
-FREE_AI_MODELS.md
-SETUP_AI_CHAT.md
-
-# Ensure all .env files are ignored
-**/.env
-**/.env.local
-**/.env.*.local
-
-# Large files that shouldn't be in git
+# ── Large binaries ───────────────────────────────────────────
 *.exe
 *.msi
 *.dmg
 *.pkg
 OllamaSetup.exe
+
+# ── Sensitive config files ───────────────────────────────────
+**/config/env.ts
+**/config/firebase.ts
+
+# ── Docs that contain keys/setup info ────────────────────────
+FREE_AI_MODELS.md
+SETUP_AI_CHAT.md

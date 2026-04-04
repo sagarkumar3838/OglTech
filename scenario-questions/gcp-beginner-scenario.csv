@@ -1,2 +1,0 @@
-title,scenario_text,difficulty,skill_name,ai_grading_rubric
-GCP Project Missing API,You are trying to create a new Compute Engine instance using the 'gcloud' CLI, but you keep getting an error saying 'Compute Engine API has not been used in project before or it is disabled.' Explain the one-command fix.,"beginner","gcp","{""requires_mentioning"": [""gcloud services enable"", ""compute.googleapis.com"", ""API enablement""], ""bonus_points"": ""Checking Billing status"", ""deduct_points_if"": [""Switching to another project without enabling the API""]}"

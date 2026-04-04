@@ -1,2 +1,0 @@
-title,scenario_text,difficulty,skill_name,ai_grading_rubric
-Goroutine Leak in HTTP Handler,A Go web server is slowly increasing in RAM usage and 'num_goroutines' metric is growing indefinitely. You suspect that an HTTP handler is starting a goroutine for logging that never terminates because the channel is never closed.,"intermediate","go","{""requires_mentioning"": [""Context cancellation"", ""Goroutine leaks"", ""Channel closure""], ""bonus_points"": ""select with timeout"", ""deduct_points_if"": [""Suggesting increasing GOMAXPROCS""]}"

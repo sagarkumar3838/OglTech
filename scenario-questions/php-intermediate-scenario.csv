@@ -1,2 +1,0 @@
-title,scenario_text,difficulty,skill_name,ai_grading_rubric
-SQL Injection via User ID,A PHP script uses '$id = $_GET["id"];' directly in a SQL query: 'SELECT * FROM users WHERE id = $id'. Explain the danger and how to use Prepared Statements with PDO to fix it.,"intermediate","php","{""requires_mentioning"": [""SQL Injection"", ""Prepared Statements"", ""PDO / mysqli""], ""bonus_points"": ""Type casting (int)"", ""deduct_points_if"": [""Suggesting only mysql_real_escape_string (deprecated)""]}"

@@ -1,2 +1,0 @@
-title,scenario_text,difficulty,skill_name,ai_grading_rubric
-Rolling Update Troubleshooting,During a Rolling Update of the 'Orders' service to v2.1, the Readiness Probe is failing for all new pods. Kubernetes is keeping the old v2.0 pods running. How do you inspect the failure profile of the new pods?,"intermediate","kubernetes","{""requires_mentioning"": [""kubectl logs"", ""kubectl rollout status"", ""ReadinessProbes""], ""bonus_points"": ""kubectl rollout undo"", ""deduct_points_if"": [""Killing the old pods manually to force transition""]}"

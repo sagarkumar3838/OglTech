@@ -1,2 +1,0 @@
-title,scenario_text,difficulty,skill_name,ai_grading_rubric
-Rebase Conflict Resolution,You are rebasing 10 commits from 'feature' onto 'main'. You get a conflict on the 2nd commit. Explain the workflow using 'git rebase --continue' and how to resolve the conflict without creating a merge commit.,"advanced","git","{""requires_mentioning"": [""git rebase --continue"", ""Conflict marker resolution"", ""git add marked files""], ""bonus_points"": ""git rebase --abort"", ""deduct_points_if"": [""Using 'git merge' instead of rebase during the process""]}"

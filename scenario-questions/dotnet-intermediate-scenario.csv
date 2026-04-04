@@ -1,2 +1,0 @@
-title,scenario_text,difficulty,skill_name,ai_grading_rubric
-Middleware Execution Order,You just added a custom Logging middleware and an Authorization middleware. The Logger is reporting that users are already authorized even when they are rejected by the Login page. Analyze the pipeline order problem.,"intermediate","dotnet","{""requires_mentioning"": [""Middleware Pipeline"", ""Startup.cs / Program.cs order"", ""UseAuthentication before UseAuthorization""], ""bonus_points"": ""Request Delegate"", ""deduct_points_if"": [""Suggesting removing the middleware""]}"

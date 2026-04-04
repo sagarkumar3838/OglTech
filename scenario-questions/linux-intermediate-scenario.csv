@@ -1,2 +1,0 @@
-title,scenario_text,difficulty,skill_name,ai_grading_rubric
-Zombie Process Accumulation,Executing 'top' shows that your server has 50 'zombie' processes. While they don't consume CPU or RAM, they are filling up the Process ID (PID) table. Identify the parent process responsible and explain how to clean them up.,"intermediate","linux","{""requires_mentioning"": [""Parent Process (PPID)"", ""SIGCHLD signal"", ""Reaping zombies""], ""bonus_points"": ""killing parent process"", ""deduct_points_if"": [""Suggesting 'kill -9' on the zombie itself (doesn't work)""]}"

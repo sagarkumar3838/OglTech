@@ -1,2 +1,0 @@
-title,scenario_text,difficulty,skill_name,ai_grading_rubric
-Lifetimes in Structs,You are creating a struct that holds a reference to a configuration string. The compiler is complaining about 'missing lifetime specifier'. Explain how to annotate the struct so the compiler knows the reference lives long enough.,"intermediate","rust","{""requires_mentioning"": [""Lifetimes ('a)"", ""Generic lifetime parameters"", ""Borrow Checker""], ""bonus_points"": ""Static lifetime"", ""deduct_points_if"": [""Suggesting converting to owned String without explaining why""]}"

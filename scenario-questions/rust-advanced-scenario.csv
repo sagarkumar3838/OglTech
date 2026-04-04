@@ -1,2 +1,0 @@
-title,scenario_text,difficulty,skill_name,ai_grading_rubric
-Thread-Safe Shared State,You need to share a large, expensive-to-calculate configuration object across 10 threads in Rust. Explain why 'Arc<Mutex<T>>' is necessary instead of just 'Box<T>' to ensure thread safety.,"advanced","rust","{""requires_mentioning"": [""Arc (Atomic Reference Counting)"", ""Mutex (Mutual Exclusion)"", ""Send and Sync traits""], ""bonus_points"": ""RwLock for read-heavy loads"", ""deduct_points_if"": [""Suggesting Raw Pointers (*mut T) for safety""]}"

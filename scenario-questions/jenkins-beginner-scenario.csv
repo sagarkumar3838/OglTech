@@ -1,2 +1,0 @@
-title,scenario_text,difficulty,skill_name,ai_grading_rubric
-Missing Build Trigger,You just pushed code to GitHub but your Jenkins pipeline did not start automatically. You have the 'GitHub integration' plugin installed. What configuration is missing on either the Jenkins side or the GitHub side?,"beginner","jenkins","{""requires_mentioning"": [""Webhook URL"", ""GitHub Webhook settings"", ""Build Triggers section""], ""bonus_points"": ""Poll SCM (less efficient backup)"", ""deduct_points_if"": [""Suggesting manual build only""]}"
