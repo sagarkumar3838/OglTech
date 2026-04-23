@@ -19,6 +19,6 @@
     "firebase-functions": "^4.5.0",
     "multer": "^2.0.2",
     "openai": "^4.28.0",
-    "uuid": "^9.0.1"
+    "uuid": "^14.0.0"
   }
 }
